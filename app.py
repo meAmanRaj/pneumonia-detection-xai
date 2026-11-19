@@ -1,6 +1,6 @@
 """
 Streamlit Web Application: AI-Assisted Pneumonia Detection & Explainable AI (Grad-CAM).
-Authors: Aman Raj, Raaghav Sharma, Aman Kumar.
+Authors: Aman Raj, Raaghav Sharma.
 """
 
 import sys
@@ -308,7 +308,7 @@ st.markdown(
 st.markdown(
     """
     <div class="team-badge">
-        <strong>Developed by:</strong> Aman Raj (E23CSEU0928) &bull; Raaghav Sharma (E23CSEU0914) &bull; Aman Kumar (E23CSEU2444)
+        <strong>Developed by:</strong> Aman Raj (E23CSEU0928) &bull; Raaghav Sharma (E23CSEU0914)
     </div>
     """,
     unsafe_allow_html=True,

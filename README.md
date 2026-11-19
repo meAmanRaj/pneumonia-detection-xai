@@ -12,7 +12,6 @@ An end-to-end, clinically oriented Deep Learning system designed to detect **Pne
 ## 👥 Project Team
 * **Aman Raj** (E23CSEU0928)
 * **Raaghav Sharma** (E23CSEU0914)
-* **Aman Kumar** (E23CSEU2444)
 
 ---
 
