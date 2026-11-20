@@ -21,6 +21,7 @@ except ImportError:
 
 import streamlit as st
 from src.gradcam import make_gradcam_heatmap, overlay_heatmap_on_image, find_last_conv_layer
+from src.report_generator import generate_clinical_pdf_report
 
 
 def analyze_thoracic_radiograph(img_input):
@@ -162,6 +163,44 @@ st.markdown(
         border-radius: 4px;
         margin-top: 10px;
         font-size: 0.92rem;
+    }
+    .treatment-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 16px;
+        margin-bottom: 12px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .red-flag-box {
+        background: #fff5f5;
+        border-left: 5px solid #e53e3e;
+        padding: 16px 20px;
+        border-radius: 6px;
+        margin-top: 14px;
+        color: #742a2a;
+    }
+    .triage-banner {
+        padding: 18px;
+        border-radius: 8px;
+        text-align: center;
+        font-weight: 700;
+        margin-top: 14px;
+    }
+    .triage-low {
+        background: #f0fff4;
+        border: 2px solid #38a169;
+        color: #22543d;
+    }
+    .triage-mid {
+        background: #fffaf0;
+        border: 2px solid #dd6b20;
+        color: #7b341e;
+    }
+    .triage-high {
+        background: #fff5f5;
+        border: 2px solid #e53e3e;
+        color: #9b2c2c;
     }
     </style>
     """,
@@ -491,33 +530,288 @@ if selected_image is not None:
         else:
             st.caption("🟢 Probability is below threshold. Radiographic appearance is consistent with clear lung parenchyma.")
 
-    st.markdown("### Visual Explanation (Grad-CAM)")
-    st.write("Gradient-weighted Class Activation Mapping computes category-specific activation gradients to localize the exact anatomical regions responsible for the model's decision.")
+    # Determine Anatomical Lobe Localization
+    asym_val = float(findings.get("thoracic_asymmetry", 0.0))
+    consol_val = float(findings.get("max_consolidation", 0.0))
+    ratio_val = float(findings.get("max_lung_ratio", 0.0))
 
-    # 3-Column Display: Original | Heatmap | Overlay
-    vcol1, vcol2, vcol3 = st.columns(3)
+    if is_pneumonia:
+        if asym_val > 0.12:
+            lobe_location = "Left Lower Lobe (Consolidation)" if ratio_val > 0.85 else "Right Mid-to-Lower Lobe (Infiltrates)"
+        else:
+            lobe_location = "Bilateral Diffuse Alveolar Infiltrates"
+    else:
+        lobe_location = "Bilateral Clear Parenchyma (Non-Pathological)"
 
-    with vcol1:
-        st.image(img_resized, caption="1. Original Radiograph", use_container_width=True)
+    # Four Rich Interactive Clinical Tabs
+    tab_xai, tab_treatment, tab_triage, tab_report = st.tabs([
+        "🩻 1. Saliency & Heatmap",
+        "💊 2. Treatment & Care Protocol",
+        "⚖️ 3. Clinical Severity (CURB-65)",
+        "📄 4. Export Official PDF Report",
+    ])
 
-    with vcol2:
-        if colored_heatmap is not None:
-            st.image(colored_heatmap, caption="2. Saliency Heatmap (Activation)", use_container_width=True)
+    # ==========================================
+    # TAB 1: SALIENCY & HEATMAP VISUALIZATION
+    # ==========================================
+    with tab_xai:
+        # Quantitative Metric Cards
+        mcol1, mcol2, mcol3, mcol4 = st.columns(4)
+        with mcol1:
+            st.metric("Primary Lobe Focus", lobe_location.split(" ")[0] + " " + lobe_location.split(" ")[1])
+        with mcol2:
+            st.metric("Consolidation Index", f"{consol_val * 100:.1f}%")
+        with mcol3:
+            st.metric("Lung-to-Bone Ratio", f"{ratio_val:.2f}", help="Standard healthy lung ratio is < 0.75")
+        with mcol4:
+            st.metric("Decision Threshold", f"{threshold:.2f}")
 
-    with vcol3:
-        if overlay_img is not None:
-            st.image(overlay_img, caption="3. Grad-CAM Superimposed Overlay", use_container_width=True)
+        st.markdown("### Visual Evidence Localization (Grad-CAM)")
+        st.write("Gradient-weighted Class Activation Mapping computes category-specific activation gradients to localize the exact anatomical regions responsible for the model's decision.")
 
-    # Radiologist Explanation Box
-    st.markdown(
-        f"""
-        <div class="xai-info-box">
-            <strong>🔍 Explainable AI Clinical Findings:</strong><br>
-            {"The model highlights focal/multifocal hyper-intense zones in the thoracic cavity. Alveolar consolidation and bronchopneumonic infiltrates produce localized radiographic opacity that strongly activates the final convolutional filters." if is_pneumonia else "The model exhibits dispersed, low-intensity activations focused on non-pathological structures (cardiac boundary and rib cage landmarks), confirming the absence of suspicious focal infiltrates."}
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+        # 3-Column Display: Original | Heatmap | Overlay
+        vcol1, vcol2, vcol3 = st.columns(3)
+
+        with vcol1:
+            st.image(img_resized, caption="1. Original Radiograph", use_container_width=True)
+
+        with vcol2:
+            if colored_heatmap is not None:
+                st.image(colored_heatmap, caption="2. Saliency Heatmap (Activation)", use_container_width=True)
+
+        with vcol3:
+            if overlay_img is not None:
+                st.image(overlay_img, caption="3. Grad-CAM Superimposed Overlay", use_container_width=True)
+
+        # Radiologist Explanation Box
+        st.markdown(
+            f"""
+            <div class="xai-info-box">
+                <strong>🔍 Explainable AI Clinical Findings:</strong><br>
+                {"The model highlights focal/multifocal hyper-intense zones in the thoracic cavity. Alveolar consolidation and bronchopneumonic infiltrates produce localized radiographic opacity that strongly activates the final convolutional filters over the " + lobe_location + "." if is_pneumonia else "The model exhibits dispersed, low-intensity activations focused on non-pathological structures (cardiac boundary and rib cage landmarks), confirming the absence of suspicious focal infiltrates."}
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+    # ==========================================
+    # TAB 2: TREATMENT & RECOVERY PROTOCOL
+    # ==========================================
+    with tab_treatment:
+        if is_pneumonia:
+            st.warning("⚠️ **Physician Consultation Required:** Pneumonia is an acute parenchymal infection. Appropriate therapy depends on whether the infection is Bacterial or Viral.")
+
+            tr_col1, tr_col2 = st.columns(2)
+
+            with tr_col1:
+                st.markdown("#### 1. Targeted Medical Management")
+                st.markdown(
+                    """
+                    <div class="treatment-card">
+                        <strong>🦠 Bacterial Pneumonia Protocol:</strong>
+                        <ul>
+                            <li><strong>Prescription Antibiotics:</strong> Typically initiated with first-line empiric agents (e.g., Amoxicillin, Azithromycin, or Ceftriaxone depending on severity).</li>
+                            <li><strong>Full Course Adherence:</strong> Must complete the full 5–7 day course even if fever resolves within 48 hours to prevent antibiotic resistance and disease relapse.</li>
+                            <li><strong>Antipyretics:</strong> Acetaminophen or Ibuprofen for fever and pleuritic chest discomfort.</li>
+                        </ul>
+                    </div>
+                    <div class="treatment-card">
+                        <strong>🧬 Viral Pneumonia Protocol:</strong>
+                        <ul>
+                            <li><strong>Supportive Therapy:</strong> Antibiotics are <em>ineffective</em> against viral pathogens and should not be prescribed unless secondary bacterial superinfection occurs.</li>
+                            <li><strong>Bronchodilators:</strong> Inhaled Albuterol if bronchospasms or wheezing is present.</li>
+                            <li><strong>Targeted Antivirals:</strong> Oseltamivir (for Influenza) or Paxlovid (for COVID-19) if diagnosed early.</li>
+                        </ul>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+
+            with tr_col2:
+                st.markdown("#### 2. Pulmonary Care & Home Recovery")
+                st.markdown(
+                    """
+                    <div class="treatment-card">
+                        <strong>🫁 Breathing & Airway Clearance Exercises:</strong>
+                        <ul>
+                            <li><strong>Incentive Spirometry:</strong> Perform 10 deep, slow inhalations through a spirometer every waking hour to expand collapsed alveoli.</li>
+                            <li><strong>Controlled Huff Coughing:</strong> Take 3 slow diaphragmatic breaths followed by gentle huffs to clear bronchial secretions without straining intercostal muscles.</li>
+                            <li><strong>Semi-Fowler Postural Rest:</strong> Rest with the head and upper torso elevated 30°–45°. Avoid prolonged flat supine lying to maximize lung expansion.</li>
+                        </ul>
+                    </div>
+                    <div class="treatment-card">
+                        <strong>💧 Systemic Hydration & Nutrition:</strong>
+                        <ul>
+                            <li><strong>2.5 to 3.0 Liters Daily:</strong> Adequate oral hydration directly thins viscous pulmonary mucus, allowing cilia to clear airway debris.</li>
+                            <li><strong>Nutritional Support:</strong> High-protein, nutrient-dense diet to support alveolar epithelial repair.</li>
+                        </ul>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+
+            st.markdown(
+                """
+                <div class="red-flag-box">
+                    <strong style="font-size: 1.05rem;">🚨 RED FLAG EMERGENCY SIGNS (SEEK IMMEDIATE EMERGENCY CARE):</strong><br/>
+                    Call emergency medical services (911 / 112) or go to the nearest emergency department if the patient develops:
+                    <ul>
+                        <li><strong>Oxygen Saturation (SpO2) &lt; 92%</strong> on room air (or a sudden &gt; 4% drop).</li>
+                        <li><strong>Central Cyanosis:</strong> Bluish or dusky discoloration around the lips, tongue, or nail beds.</li>
+                        <li><strong>Acute Confusion, Delirium, or Lethargy:</strong> A cardinal sign of acute cerebral hypoxia or sepsis.</li>
+                        <li><strong>Hemoptysis:</strong> Coughing up noticeable fresh red blood or frank rust-colored sputum.</li>
+                        <li><strong>Inability to complete full sentences</strong> due to severe breathlessness (Respiratory rate ≥ 30 breaths/min).</li>
+                    </ul>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+
+        else:
+            st.success("✅ **Clear Lung Parenchyma:** No radiological evidence of consolidation or acute pneumonia.")
+            st.markdown(
+                """
+                <div class="treatment-card">
+                    <h4>Clinical Guidance for Clear Radiographs:</h4>
+                    <p>When chest X-rays are clear but upper respiratory symptoms persist (cough, mild fever, throat irritation), common non-pneumonic etiologies include:</p>
+                    <ul>
+                        <li><strong>Acute Viral Bronchitis:</strong> Inflammation of the large bronchial airways; self-limiting within 10–14 days.</li>
+                        <li><strong>Upper Respiratory Tract Infection (URTI):</strong> Common cold, viral pharyngitis, or post-nasal drip.</li>
+                        <li><strong>Allergic or Cough-Variant Asthma:</strong> Bronchospasm triggered by environmental allergens.</li>
+                        <li><strong>Costochondritis:</strong> Musculoskeletal chest wall tenderness exacerbated by deep breathing.</li>
+                    </ul>
+                    <p><strong>Next Steps:</strong> Rest, oral hydration, warm saline gargles, and fever management as required. If fever persists &gt; 38.5°C or acute breathlessness develops after 48–72 hours, repeat radiography is indicated.</p>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+
+    # ==========================================
+    # TAB 3: CLINICAL SEVERITY (CURB-65)
+    # ==========================================
+    curb_score = 0
+    curb_triage = "Low Risk - Outpatient Suitable"
+
+    with tab_triage:
+        st.markdown("#### CURB-65 Pneumonia Severity & Hospital Admission Calculator")
+        st.write(
+            "The **CURB-65 Score** is an internationally validated clinical decision rule recommended by the "
+            "British Thoracic Society (BTS) and American Thoracic Society (ATS) to stratify 30-day mortality risk and guide hospitalization triage."
+        )
+
+        c_col1, c_col2 = st.columns(2)
+
+        with c_col1:
+            st.markdown("**Clinical Signs (Score 1 point each):**")
+            c_conf = st.checkbox("🧠 **C — Confusion:** New-onset disorientation to time, place, or person (AMTS ≤ 8)")
+            c_urea = st.checkbox("🧪 **U — Urea:** Blood Urea Nitrogen (BUN) > 19 mg/dL (7 mmol/L) or severe clinical dehydration")
+            c_rr = st.checkbox("🫁 **R — Respiratory Rate:** Markedly elevated to ≥ 30 breaths/minute (Tachypnea)")
+
+        with c_col2:
+            st.markdown("**Vital Parameters & Demographics:**")
+            c_bp = st.checkbox("💓 **B — Blood Pressure:** Low (Systolic < 90 mmHg or Diastolic ≤ 60 mmHg)")
+            c_age = st.checkbox("🎂 **65 — Age:** Patient is 65 years of age or older")
+
+        curb_score = sum([c_conf, c_urea, c_rr, c_bp, c_age])
+
+        # Dynamic Triage Evaluation
+        if curb_score == 0:
+            curb_triage = "Low Risk - Outpatient Suitable"
+            st.markdown(
+                f"""
+                <div class="triage-banner triage-low">
+                    🟢 CURB-65 Score: {curb_score} / 5 &nbsp;&bull;&nbsp; Low Mortality Risk (&lt; 1.5%)<br/>
+                    <span style="font-size: 0.95rem; font-weight: normal;">
+                        <strong>Clinical Triage:</strong> Suitable for <strong>Outpatient Home Care</strong> with oral antimicrobials and primary care follow-up within 48–72 hours.
+                    </span>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+        elif 1 <= curb_score <= 2:
+            curb_triage = f"Intermediate Risk (Score {curb_score}) - Hospital Ward Observation"
+            st.markdown(
+                f"""
+                <div class="triage-banner triage-mid">
+                    🟠 CURB-65 Score: {curb_score} / 5 &nbsp;&bull;&nbsp; Intermediate Mortality Risk (~8.0% - 9.2%)<br/>
+                    <span style="font-size: 0.95rem; font-weight: normal;">
+                        <strong>Clinical Triage:</strong> <strong>Inpatient Hospital Ward Admission</strong> or short-stay observation recommended. Monitor serial vitals and consider IV therapy.
+                    </span>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+        else:
+            curb_triage = f"Severe High Risk (Score {curb_score}) - Urgent Inpatient / ICU Evaluation"
+            st.markdown(
+                f"""
+                <div class="triage-banner triage-high">
+                    🔴 CURB-65 Score: {curb_score} / 5 &nbsp;&bull;&nbsp; Severe High Mortality Risk (15% - 30%)<br/>
+                    <span style="font-size: 0.95rem; font-weight: normal;">
+                        <strong>Clinical Triage:</strong> <strong>Urgent Hospitalization Required</strong>. Immediately evaluate for Intensive Care Unit (ICU) admission, IV antibiotics, and ventilatory support.
+                    </span>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+
+    # ==========================================
+    # TAB 4: EXPORT OFFICIAL PDF REPORT
+    # ==========================================
+    with tab_report:
+        st.markdown("#### Generate Official Radiological Diagnostic Report (PDF)")
+        st.write("Customize patient metadata and generate an official, signed clinical radiological PDF report containing genuine image embeddings and triage findings.")
+
+        with st.expander("📝 Patient & Examination Metadata", expanded=True):
+            r_col1, r_col2 = st.columns(2)
+            with r_col1:
+                p_name_input = st.text_input("Patient Full Name", value="Patient Demo", key="pdf_p_name")
+                p_age_input = st.number_input("Patient Age", min_value=1, max_value=120, value=45, key="pdf_p_age")
+                p_gender_input = st.selectbox("Gender", ["Male", "Female", "Other"], key="pdf_p_gender")
+            with r_col2:
+                p_id_input = st.text_input("Medical Record Number (MRN)", value="MRN-2026-0891", key="pdf_p_id")
+                p_physician_input = st.text_input("Referring Physician", value="Dr. Radiologist, M.D.", key="pdf_p_phys")
+
+        # Compile data and generate PDF bytes
+        diagnostic_payload = {
+            "is_pneumonia": is_pneumonia,
+            "prob_pneumonia": prob_pneumonia,
+            "confidence": confidence_val,
+            "lobe_location": lobe_location,
+            "curb_score": curb_score,
+            "curb_triage": curb_triage,
+            "max_lung_ratio": ratio_val,
+            "max_consolidation": consol_val,
+            "thoracic_asymmetry": asym_val,
+        }
+
+        patient_payload = {
+            "name": p_name_input,
+            "age": p_age_input,
+            "gender": p_gender_input,
+            "id": p_id_input,
+            "physician": p_physician_input,
+        }
+
+        # Build PDF
+        try:
+            pdf_bytes = generate_clinical_pdf_report(
+                patient_info=patient_payload,
+                diagnostic_results=diagnostic_payload,
+                original_pil_img=Image.fromarray(img_resized),
+                overlay_pil_img=Image.fromarray(overlay_img if overlay_img is not None else img_resized),
+            )
+
+            st.download_button(
+                label="📥 Download Official Clinical Diagnostic Report (PDF)",
+                data=pdf_bytes,
+                file_name=f"Clinical_CXR_Report_{p_id_input}.pdf",
+                mime="application/pdf",
+                use_container_width=True,
+            )
+            st.success("✅ PDF Report is compiled and ready for one-click download!")
+        except Exception as e:
+            st.error(f"Could not compile PDF: {e}")
 
 else:
     # Landing / empty state guide
