@@ -15,6 +15,16 @@ OUTPUT_DOCX = os.path.join(OUTPUT_DIR, "Bennett_University_Team25_Pneumonia_Dete
 FIGURES_DIR = os.path.join(OUTPUT_DIR, "figures")
 TEMP_DIR = os.path.join(OUTPUT_DIR, "temp_docx_build")
 
+if os.path.exists(TEMP_DIR):
+    shutil.rmtree(TEMP_DIR)
+os.makedirs(TEMP_DIR, exist_ok=True)
+
+# Extract from existing report docx (contains media & relationships) or template
+base_docx = OUTPUT_DOCX if os.path.exists(OUTPUT_DOCX) else TEMPLATE_DOCX
+print(f"Extracting base package from: {base_docx}")
+with zipfile.ZipFile(base_docx, 'r') as zin:
+    zin.extractall(TEMP_DIR)
+
 print("Building report XML elements...")
 b = []
 
@@ -28,17 +38,17 @@ b.append(p("TEAM NO. 25", bold=True, align="center", space_after=240))
 b.append(p("AMAN RAJ (E23CSEU0928)", bold=False, align="center", space_after=60))
 b.append(p("RAAGHAV SHARMA (E23CSEU0914)", bold=False, align="center", space_after=360))
 
-# Bennett University Logo
+# Bennett University Logo (Minimized, No text/descr)
 b.append(
-    '<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:after="480" w:line="240" w:lineRule="auto"/></w:pPr>'
+    '<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:before="120" w:after="300" w:line="240" w:lineRule="auto"/></w:pPr>'
     '<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0">'
-    '<wp:extent cx="2857500" cy="971550"/><wp:effectExtent l="0" t="0" r="0" b="0"/>'
-    '<wp:docPr id="1" name="logo" descr="Bennett University, The Times Group"/>'
+    '<wp:extent cx="1645920" cy="559480"/><wp:effectExtent l="0" t="0" r="0" b="0"/>'
+    '<wp:docPr id="1" name="" descr=""/>'
     '<wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr>'
     '<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">'
     '<pic:pic><pic:nvPicPr><pic:cNvPr id="0" name=""/><pic:cNvPicPr><a:picLocks noChangeAspect="1" noChangeArrowheads="1"/></pic:cNvPicPr></pic:nvPicPr>'
     '<pic:blipFill><a:blip r:embed="rId7"/><a:srcRect/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>'
-    '<pic:spPr bwMode="auto"><a:xfrm><a:off x="0" y="0"/><a:ext cx="2857500" cy="971550"/></a:xfrm>'
+    '<pic:spPr bwMode="auto"><a:xfrm><a:off x="0" y="0"/><a:ext cx="1645920" cy="559480"/></a:xfrm>'
     '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic>'
     '</wp:inline></w:drawing></w:r></w:p>'
 )
