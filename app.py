@@ -119,66 +119,67 @@ st.markdown(
     }
     .sub-title {
         font-size: 1.05rem;
-        color: #4a5568;
+        opacity: 0.85;
         margin-bottom: 1.2rem;
     }
     .team-badge {
-        background-color: #ebf8ff;
+        background-color: rgba(49, 130, 206, 0.12);
         border-left: 4px solid #3182ce;
         padding: 8px 14px;
         border-radius: 4px;
         font-size: 0.9rem;
         margin-bottom: 1.5rem;
-        color: #2b6cb0;
     }
     .metric-card {
-        background: #f7fafc;
-        border: 1px solid #e2e8f0;
+        background: rgba(128, 128, 128, 0.08);
+        border: 1px solid rgba(128, 128, 128, 0.2);
         padding: 14px;
         border-radius: 8px;
         text-align: center;
     }
     .positive-diag {
-        background: #fff5f5;
+        background: rgba(229, 62, 62, 0.12);
         border: 2px solid #e53e3e;
-        color: #9b2c2c;
+        color: #e53e3e;
         padding: 16px;
         border-radius: 8px;
         font-weight: 700;
         font-size: 1.2rem;
     }
     .negative-diag {
-        background: #f0fff4;
+        background: rgba(56, 161, 105, 0.12);
         border: 2px solid #38a169;
-        color: #22543d;
+        color: #38a169;
         padding: 16px;
         border-radius: 8px;
         font-weight: 700;
         font-size: 1.2rem;
     }
     .xai-info-box {
-        background: #f7fafc;
+        background: rgba(128, 90, 213, 0.12);
         border-left: 4px solid #805ad5;
         padding: 12px 16px;
-        border-radius: 4px;
+        border-radius: 6px;
         margin-top: 10px;
         font-size: 0.92rem;
     }
     .treatment-card {
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
+        background: rgba(128, 128, 128, 0.08);
+        border: 1px solid rgba(128, 128, 128, 0.22);
         border-radius: 8px;
-        padding: 16px;
-        margin-bottom: 12px;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        padding: 18px;
+        margin-bottom: 14px;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    }
+    .treatment-card h4, .treatment-card strong, .treatment-card li, .treatment-card p {
+        line-height: 1.6;
     }
     .red-flag-box {
-        background: #fff5f5;
+        background: rgba(229, 62, 62, 0.12);
         border-left: 5px solid #e53e3e;
         padding: 16px 20px;
         border-radius: 6px;
         margin-top: 14px;
-        color: #742a2a;
     }
     .triage-banner {
         padding: 18px;
@@ -188,19 +189,19 @@ st.markdown(
         margin-top: 14px;
     }
     .triage-low {
-        background: #f0fff4;
+        background: rgba(56, 161, 105, 0.12);
         border: 2px solid #38a169;
-        color: #22543d;
+        color: #38a169;
     }
     .triage-mid {
-        background: #fffaf0;
+        background: rgba(221, 107, 32, 0.12);
         border: 2px solid #dd6b20;
-        color: #7b341e;
+        color: #dd6b20;
     }
     .triage-high {
-        background: #fff5f5;
+        background: rgba(229, 62, 62, 0.12);
         border: 2px solid #e53e3e;
-        color: #9b2c2c;
+        color: #e53e3e;
     }
     </style>
     """,
