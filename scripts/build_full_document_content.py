@@ -25,6 +25,44 @@ print(f"Extracting base package from: {base_docx}")
 with zipfile.ZipFile(base_docx, 'r') as zin:
     zin.extractall(TEMP_DIR)
 
+# Copy newly generated diagram images into package media directory
+media_dir = os.path.join(TEMP_DIR, 'word/media')
+os.makedirs(media_dir, exist_ok=True)
+rels_path = os.path.join(TEMP_DIR, 'word/_rels/document.xml.rels')
+
+image_map = {
+    'rId30': ('fig2_methodology.png', 'image30.png'),
+    'rId31': ('fig3_gantt_chart.png', 'image31.png'),
+    'rId32': ('fig4_architecture.png', 'image32.png'),
+    'rId33': ('fig5_use_case.png', 'image33.png'),
+    'rId34': ('fig6_class_diagram.png', 'image34.png'),
+    'rId35': ('fig7_activity_diagram.png', 'image35.png'),
+    'rId36': ('fig8_sequence_diagram.png', 'image36.png'),
+    'rId37': ('fig9_data_architecture.png', 'image37.png'),
+}
+
+for rid, (src_name, dst_name) in image_map.items():
+    src_p = os.path.join(FIGURES_DIR, src_name)
+    if os.path.exists(src_p):
+        shutil.copyfile(src_p, os.path.join(media_dir, dst_name))
+
+if os.path.exists(rels_path):
+    import xml.etree.ElementTree as ET
+    tree = ET.parse(rels_path)
+    root = tree.getroot()
+    existing_ids = {r.attrib.get('Id') for r in root}
+    ns = 'http://schemas.openxmlformats.org/package/2006/relationships'
+    img_type = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/image'
+    for rid, (src_name, dst_name) in image_map.items():
+        if rid not in existing_ids:
+            ET.SubElement(root, f'{{{ns}}}Relationship', {
+                'Id': rid,
+                'Type': img_type,
+                'Target': f'media/{dst_name}'
+            })
+    tree.write(rels_path, xml_declaration=True, encoding='UTF-8')
+    print("Updated document.xml.rels with diagram image relationships.")
+
 print("Building report XML elements...")
 b = []
 
@@ -533,32 +571,7 @@ b.append(p(
     "Stage 5: Full system integration into an interactive Streamlit web dashboard with automated ReportLab PDF export.", space_after=140
 ))
 b.append(p("Figure 2 outlines the end-to-end methodology workflow.", space_after=100))
-methodology_diagram = [
-    "+-----------------------------------------------------------------------------------------+",
-    "|                           END-TO-END METHODOLOGY PIPELINE                               |",
-    "+-----------------------------------------------------------------------------------------+",
-    "| [Stage 1: Ingestion]  Frontal Chest X-Ray (DICOM/PNG) -> 224x224x3 Bicubic Resizing     |",
-    "|                              |                                                          |",
-    "| [Stage 2: Dual Core]  +------+---------------------------------+                        |",
-    "|                       |                                        |                        |",
-    "|                       v                                        v                        |",
-    "|          DenseNet121 Feature Backbone            Lateral Thoracic Radiomic Engine       |",
-    "|          (121 Layers, ImageNet Weights)          (Masks Central Cardiac Shadow)         |",
-    "|                       |                                        |                        |",
-    "|                       v                                        v                        |",
-    "|          P(Pneumonia) Probability Sigmoid        Consolidation %, Asymmetry, Opacity    |",
-    "|                              |                                                          |",
-    "| [Stage 3: XAI Saliency]      v                                                          |",
-    "|          Grad-CAM Gradient Engine -> ReLU -> Thermal JET Colormapping (Alpha Blending)  |",
-    "|                              |                                                          |",
-    "| [Stage 4: Decision & Triage] v                                                          |",
-    "|          Diagnostic Threshold Check -> Clinical CURB-65 Calculator -> Risk Alert        |",
-    "|                              |                                                          |",
-    "| [Stage 5: Delivery]          v                                                          |",
-    "|          Interactive Streamlit Dashboard (4 Tabs) -> ReportLab Clinical PDF Generator   |",
-    "+-----------------------------------------------------------------------------------------+"
-]
-b.append(code_box(methodology_diagram))
+b.append(img_drawing("rId30", 5486400, 2753502, 30, "Fig2", "Proposed Methodology Pipeline"))
 b.append(cap("Figure", 2, "Proposed Methodology: Multi-Stage Diagnostic, Visual Explainability, and Clinical Decision Pipeline"))
 
 # 5.3 Tools, Techniques and Data
@@ -611,19 +624,7 @@ b.append(bullet("Iteration 1 (Data Engineering, Preprocessing & Baseline CNN): F
 b.append(bullet("Iteration 2 (DenseNet121 Transfer Learning, Radiomics & Grad-CAM Explainability): Focus shifted to deep transfer learning using DenseNet121 pre-trained on ImageNet, fine-tuning higher dense blocks to achieve 93.8% test accuracy and 96.5% sensitivity. In parallel, the mathematical Grad-CAM pipeline was engineered targeting the conv5_block16_2_conv feature layer, accompanied by a lateral thoracic radiomic opacity analyzer to suppress false-positive cardiac shadow activations."))
 b.append(bullet("Iteration 3 (Clinical Suite Development, CURB-65 & System Validation): Focus concentrated on clinical integration, designing the 4-tab Streamlit web application, embedding evidence-based bacterial versus viral treatment protocols, building the interactive CURB-65 severity calculator, integrating automated ReportLab 4.x clinical PDF report generation, and conducting end-to-end integration and smoke testing."))
 b.append(p("Figure 3 illustrates the project timeline and iteration schedule across the complete 12-week development lifecycle.", space_after=120))
-gantt_diagram = [
-    "+-----------------------------------------------------------------------------------------+",
-    "|                           PROJECT GANTT TIMELINE (12 WEEKS)                             |",
-    "+-----------------------------------------------------------------------------------------+",
-    "| Iteration 1 (Wk 1-4) : Dataset Curation, 85/15 Stratified Split, Custom CNN Baseline     |",
-    "|                        [████████████████]                                               |",
-    "| Iteration 2 (Wk 5-8) : DenseNet121 Transfer Learning, Grad-CAM & Radiomics Engine        |",
-    "|                                         [████████████████]                              |",
-    "| Iteration 3 (Wk 9-12): Clinical Suite, CURB-65 Triage, ReportLab PDF & System Validation|",
-    "|                                                          [████████████████]             |",
-    "+-----------------------------------------------------------------------------------------+"
-]
-b.append(code_box(gantt_diagram))
+b.append(img_drawing("rId31", 5486400, 2481003, 31, "Fig3", "Project Gantt Timeline"))
 b.append(cap("Figure", 3, "Project Timeline (Gantt Chart): 12-Week Agile Iteration Schedule across Three 4-Week Iterations"))
 
 # 6.2 Project Setup
@@ -795,177 +796,92 @@ t17_rows = [
 b.append(tbl(t17_headers, t17_rows, [2400, 6960]))
 
 # 8.3 Design Diagrams
-b.append(h(2, "8.3. Design Diagrams, UML Diagrams, and Workflows"))
+b.append(h(2, "8.3. Design diagrams/ UML diagrams/ Flow Charts/ E-R diagrams"))
+b.append(p(
+    "This section presents the structural and behavioral models that act as the engineering blueprint for the pneumonia detection and explainability system. "
+    "The design encompasses product backlog requirements, layered architectural partitioning, actor use-case interactions, object-oriented class structures, "
+    "end-to-end activity workflows, runtime interaction sequences, and in-memory data schemas. Together, these models ensure technical rigor, high clinical responsiveness, "
+    "and strict adherence to healthcare privacy mandates.", space_after=140
+))
 
 # 8.3.1 Product Backlog Items
 b.append(h(3, "8.3.1. Product Backlog Items"))
-b.append(bullet("US1: As an attending radiologist, I want to upload a frontal chest X-ray and receive a pneumonia probability score within 2 seconds so that I can quickly triage critical cases."))
-b.append(bullet("US2: As a clinician, I want to view a Grad-CAM thermal heatmap overlaid on the patient's radiograph so that I can visually verify whether the AI is detecting genuine consolidation."))
-b.append(bullet("US3: As an emergency physician, I want an interactive CURB-65 calculator that takes patient vitals and automatically recommends outpatient vs. inpatient care so that admission decisions are evidence-based."))
-b.append(bullet("US4: As a physician, I want etiology-specific treatment guidelines distinguishing bacterial from viral pneumonia so that I do not inappropriately prescribe antibiotics."))
-b.append(bullet("US5: As a medical records administrator, I want to export a finalized clinical PDF report embedding patient details, CXRs, and Grad-CAM overlays so that it can be archived in the patient EMR."))
+b.append(p(
+    "All features, services, and functionalities are defined as Product Backlog Items (PBIs). When features are selected from the PBIs to be developed in an iteration of 4 weeks, "
+    "they are formalized as Sprint Backlog Items (SBIs) comprising user stories, measurable acceptance criteria, and technical tasks:", space_after=100
+))
+b.append(bullet("US1 (Rapid Screening): As an attending radiologist, I want to upload a frontal chest radiograph and receive an automated pneumonia probability score within 1.5 seconds so that I can rapidly prioritize critical emergency cases."))
+b.append(bullet("US2 (Visual Saliency): As a clinician, I want to view a Grad-CAM saliency heatmap overlaid on the radiograph so that I can visually verify whether the model is focusing on genuine parenchymal consolidation rather than anatomical artifacts."))
+b.append(bullet("US3 (Bedside Severity Triage): As an emergency care physician, I want an interactive CURB-65 severity calculator that evaluates patient vitals and recommends outpatient versus ICU triage so that hospitalization decisions are evidence-based."))
+b.append(bullet("US4 (Targeted Therapeutics): As a treating physician, I want pathogen-specific guidance distinguishing bacterial from viral pneumonia regimens alongside pulmonary care guidelines so that appropriate antimicrobial therapy is administered."))
+b.append(bullet("US5 (Clinical Documentation): As a hospital administrator, I want to export an official signed PDF clinical report embedding patient metadata, original CXRs, and Grad-CAM overlays so that diagnostic findings can be archived into electronic medical records (EMR)."))
 
 # 8.3.2 Architecture Diagram
 b.append(h(3, "8.3.2. Architecture Diagram"))
-arch_diagram = [
-    "+-----------------------------------------------------------------------------------------+",
-    "|                           MULTI-TIER SYSTEM ARCHITECTURE                                |",
-    "+-----------------------------------------------------------------------------------------+",
-    "| [CLIENT TIER]       Streamlit Interactive Web Browser Interface                         |",
-    "|                     Sidebar Tuning | Saliency Tab | Treatment Tab | CURB-65 | PDF Export|",
-    "|                                                ^                                        |",
-    "|                                                | REST / In-Memory Python IPC            |",
-    "|                                                v                                        |",
-    "| [APPLICATION TIER]  app.py (Controller & Presentation Orchestrator)                     |",
-    "|                     ├── Clinical Threshold Evaluator                                    |",
-    "|                     └── ReportLab PDF Dispatcher                                        |",
-    "|                                                ^                                        |",
-    "|                                                | Function Calls                         |",
-    "|                                                v                                        |",
-    "| [ANALYTICAL ENGINE] src/                                                                |",
-    "|                     ├── models.py     : DenseNet121 & Custom 4-Stage CNN                |",
-    "|                     ├── gradcam.py    : Mathematical Gradient Backpropagation Engine    |",
-    "|                     ├── utils.py      : Lateral Thoracic Radiomics & Heart Masking      |",
-    "|                     └── report_generator.py : ReportLab 4.x Medical Document Builder    |",
-    "|                                                ^                                        |",
-    "|                                                | I/O                                    |",
-    "|                                                v                                        |",
-    "| [DATA & STORAGE]    Kermany Dataset (5,863 CXRs) | Keras Models (.keras) | Sample PDFs  |",
-    "+-----------------------------------------------------------------------------------------+"
-]
-b.append(code_box(arch_diagram))
-b.append(cap("Figure", 4, "System Architecture Diagram: Decoupled Multi-Tier Clinical Screening Framework"))
+b.append(p(
+    "The system adopts a decoupled, multi-tier architectural pattern consisting of a Presentation Tier, an Application Orchestration Tier, an AI Inference Tier, and an In-Memory Data Tier. "
+    "This separation of concerns ensures that computationally intensive deep learning forward passes and gradient backpropagation are strictly isolated from user interface rendering. "
+    "Consequently, the Streamlit client maintains instantaneous sub-second UI reactivity without thread-blocking stalls, while models can be dynamically reloaded or swapped (e.g., DenseNet121 vs. Custom CNN). "
+    "Furthermore, handling all patient tensors statelessly in memory guarantees HIPAA privacy compliance by eliminating unencrypted disk caching. Figure 4 illustrates the component tiers and inter-layer communication protocols.",
+    space_after=120
+))
+b.append(img_drawing("rId32", 5486400, 2992581, 32, "Fig4", "Architecture Diagram"))
+b.append(cap("Figure", 4, "Architecture Diagram: Multi-Tier Framework across Presentation, Orchestration, AI Engine, and In-Memory Data Tiers"))
 
 # 8.3.3 Use Case Diagram
 b.append(h(3, "8.3.3. Use Case Diagram"))
-uc_diagram = [
-    "+-----------------------------------------------------------------------------------------+",
-    "|                                   USE CASE DIAGRAM                                      |",
-    "+-----------------------------------------------------------------------------------------+",
-    "|  (Radiologist)                                                   (Emergency Doctor)     |",
-    "|        |                                                                 |              |",
-    "|        +---> [UC1: Upload Chest X-Ray Radiograph]                        |              |",
-    "|        +---> [UC2: Adjust Diagnostic Sensitivity Threshold]              |              |",
-    "|        +---> [UC3: Inspect Grad-CAM Thermal Saliency Map] <--------------+              |",
-    "|        +---> [UC4: Evaluate Lateral Consolidation & Asymmetry]           |              |",
-    "|        |                                                                 |              |",
-    "|        |     [UC5: Input Patient Vital Signs (CURB-65)] <----------------+              |",
-    "|        |     [UC6: Review Pathogen Treatment Guidelines] <---------------+              |",
-    "|        |                                                                 |              |",
-    "|        +---> [UC7: Compile & Download Official PDF Medical Report] <-----+              |",
-    "+-----------------------------------------------------------------------------------------+"
-]
-b.append(code_box(uc_diagram))
-b.append(cap("Figure", 5, "Use Case Diagram: Actor Interactions across Radiologist and Emergency Physician Roles"))
+b.append(p(
+    "The Use Case diagram defines the interactions between external clinical actors and the core functionalities of the pneumonia screening suite. "
+    "Attending radiologists configure threshold parameters, inspect Grad-CAM evidence, and sign reports; emergency physicians evaluate CURB-65 triage and antibiotic protocols; "
+    "and triage nurses handle initial image ingestion and demographics logging. Figure 5 depicts the system boundary and actor use case associations.",
+    space_after=120
+))
+b.append(img_drawing("rId33", 5486400, 2992581, 33, "Fig5", "Use Case Diagram"))
+b.append(cap("Figure", 5, "Use Case Diagram: Actor Interactions across Radiologists, Emergency Physicians, and Triage Nurses"))
 
 # 8.3.4 Class Diagram
 b.append(h(3, "8.3.4. Class Diagram"))
-class_diagram = [
-    "+-----------------------------------+        +-----------------------------------+",
-    "|           DenseNetModel           |        |         GradCAMVisualizer         |",
-    "+-----------------------------------+        +-----------------------------------+",
-    "| - model: tf.keras.Model           |        | - last_conv_layer: str            |",
-    "| - input_shape: (224, 224, 3)      |        | - colormap: int (cv2.COLORMAP)    |",
-    "+-----------------------------------+        +-----------------------------------+",
-    "| + predict_pneumonia(img): float   |        | + compute_heatmap(img, model): arr|",
-    "| + get_last_conv_layer(): Layer    |        | + overlay_heatmap(img, map, alpha)|",
-    "+-----------------------------------+        +-----------------------------------+",
-    "                  ^                                            ^                  ",
-    "                  |                                            |                  ",
-    "                  +--------------------+-----------------------+                  ",
-    "                                       |                                          ",
-    "+-----------------------------------+  |     +-----------------------------------+",
-    "|         RadiomicAnalyzer          |  |     |          ReportGenerator          |",
-    "+-----------------------------------+  |     +-----------------------------------+",
-    "| - lateral_masks: tuple            |  |     | - patient_metadata: dict          |",
-    "+-----------------------------------+  |     | - diagnostic_payload: dict        |",
-    "| + analyze_thoracic_ratio(img): dict  |     +-----------------------------------+",
-    "| + compute_consolidation_index(img)|  |     | + generate_clinical_pdf(): bytes  |",
-    "+-----------------------------------+  |     | + draw_header_and_signature(): void|",
-    "                                       |     +-----------------------------------+",
-    "                                       v                                          ",
-    "                     +-----------------------------------+                        ",
-    "                     |         CURB65Calculator          |                        ",
-    "                     +-----------------------------------+                        ",
-    "                     | - confusion: bool, urea: bool     |                        ",
-    "                     | - resp_rate: bool, bp: bool, age:b|                        ",
-    "                     +-----------------------------------+                        ",
-    "                     | + calculate_score(): int          |                        ",
-    "                     | + get_triage_recommendation(): str|                        ",
-    "                     +-----------------------------------+                        "
-]
-b.append(code_box(class_diagram))
-b.append(cap("Figure", 6, "System Class Diagram: Object-Oriented Architecture of the Analytical and Clinical Modules"))
+b.append(p(
+    "The Class Diagram illustrates the object-oriented structure of the analytical backend and presentation layers. Key classes include ChestXRayClassifier for image preprocessing, "
+    "GradCAMExplainer for gradient backpropagation and thermal colormap blending, ThoracicRadiomics for lateral lung masking, CURB65Calculator for BTS/ATS prognostic scoring, "
+    "and ReportLabGenerator for signed diagnostic PDF export. Figure 6 details class attributes, methods, and structural associations.",
+    space_after=120
+))
+b.append(img_drawing("rId34", 5486400, 2992581, 34, "Fig6", "System Class Diagram"))
+b.append(cap("Figure", 6, "System Class Diagram: Object-Oriented Domain Entities, Attributes, Methods, and Associations"))
 
 # 8.3.5 Activity Diagram
 b.append(h(3, "8.3.5. Activity Diagram"))
-activity_diagram = [
-    "(Start) -> [Upload Radiograph] -> [Resize to 224x224 & Normalize] -> [Execute Dual Engine]",
-    "                                                                               |",
-    "  +----------------------------------------------------------------------------+",
-    "  |                                                                            |",
-    "  v                                                                            v",
-    "[DenseNet121 Inference]                                          [Lateral Radiomic Masking]",
-    "  |                                                                            |",
-    "  v                                                                            v",
-    "[P(Pneumonia) Probability]                                       [Consolidation % & Asymmetry]",
-    "  |                                                                            |",
-    "  +-------------------------------------+--------------------------------------+",
-    "                                        |",
-    "                                        v",
-    "                       [Compute Grad-CAM Activation Gradients]",
-    "                                        |",
-    "                                        v",
-    "                       [Apply ReLU & Blend Thermal Heatmap Overlay]",
-    "                                        |",
-    "                                        v",
-    "              <Is P(Pneumonia) >= Threshold (e.g. 0.45)?>",
-    "                     /                                   \\\\",
-    "             [YES]  /                                     \\\\  [NO]",
-    "                   v                                       v",
-    "        [Alert: PNEUMONIA DETECTED]               [Alert: NORMAL (CLEAR LUNGS)]",
-    "        [Render Tabs: Saliency, Treatment,        [Render Clear Guidance & Triage]",
-    "         CURB-65, PDF Generator]                                 |",
-    "                   |                                             |",
-    "                   +--------------------+------------------------+",
-    "                                        |",
-    "                                        v",
-    "                         [Download Official Clinical PDF Report] -> (End)"
-]
-b.append(code_box(activity_diagram))
-b.append(cap("Figure", 7, "Main System Activity Workflow: Sequential Data Processing from Upload to Diagnostic Report"))
+b.append(p(
+    "The Activity Diagram models the dynamic end-to-end workflow of the screening system, from initial radiograph upload to clinical report distribution. "
+    "The workflow executes preprocessing and lateral lung masking, performs deep convolutional inference, calculates Grad-CAM activation gradients, evaluates the diagnostic threshold decision diamond, "
+    "and transitions into etiology guidance, CURB-65 severity scoring, and PDF generation. Figure 7 models this sequential flow.",
+    space_after=120
+))
+b.append(img_drawing("rId35", 5486400, 2995607, 35, "Fig7", "Main System Activity Workflow"))
+b.append(cap("Figure", 7, "Main System Activity Workflow: Sequential Data Processing from Radiograph Ingestion to Diagnostic Report Export"))
 
 # 8.3.6 Sequence Diagram
 b.append(h(3, "8.3.6. Sequence Diagram"))
-sequence_diagram = [
-    "User (Clinician)       Streamlit (UI)        DenseNet/GradCAM         ReportLab Engine",
-    "       |                     |                      |                        |",
-    "       |--- 1. Upload CXR -->|                      |                        |",
-    "       |                     |--- 2. Forward img -->|                        |",
-    "       |                     |                      |-- 3. Forward Pass ---->|",
-    "       |                     |                      |<- 4. Prob + Gradients -|",
-    "       |                     |<-- 5. Return Score --|                        |",
-    "       |                     |    & Saliency Map    |                        |",
-    "       |<- 6. Display UI ----|                      |                        |",
-    "       |   Tabs & Heatmaps   |                      |                        |",
-    "       |                     |                      |                        |",
-    "       |-- 7. Enter Vitals ->|                      |                        |",
-    "       |   & Click Download  |                      |                        |",
-    "       |                     |--- 8. Request PDF Compilation --------------->|",
-    "       |                     |    (Patient Info + Embed CXR/Heatmaps)        |",
-    "       |                     |<-- 9. Return PDF Binary Stream ---------------|",
-    "       |<- 10. Deliver PDF --|                      |                        |"
-]
-b.append(code_box(sequence_diagram))
-b.append(cap("Figure", 8, "Sequence Diagram: Step-by-Step Component Interactions for Diagnostic Inference and PDF Export"))
+b.append(p(
+    "The Sequence Diagram models the temporal message exchange between system components during an acute emergency triage scenario. "
+    "The sequence traces synchronous interactions between the Clinician, Streamlit Presentation Controller, Neural Inference Engine, and ReportLab PDF Compiler, "
+    "illustrating non-blocking execution and sub-second diagnostic delivery. Figure 8 delineates the temporal sequence.",
+    space_after=120
+))
+b.append(img_drawing("rId36", 5486400, 2992581, 36, "Fig8", "Sequence Diagram"))
+b.append(cap("Figure", 8, "Sequence Diagram: Temporal Component Interactions for Diagnostic Inference, Heatmap Visualization, and PDF Export"))
 
 # 8.3.7 Data Architecture
 b.append(h(3, "8.3.7. Data Architecture"))
 b.append(p(
-    "Data entities are handled in memory to guarantee HIPAA compliance. Radiographs are represented as NumPy arrays of shape (224, 224, 3) with float32 values. "
-    "Heatmaps are stored as single-channel float32 matrices before conversion into 8-bit unsigned integer RGB colormaps. The PDF compiler receives an immutable dictionary "
-    "payload containing patient demographics, probability scores, radiomic metrics, CURB-65 triage outcomes, and Pillow image handles.", space_after=160
+    "The data architecture is designed to guarantee high-throughput, sub-second screening while adhering strictly to HIPAA and patient privacy mandates. "
+    "Rather than persisting unencrypted health information to disk or external databases, the system employs an entirely in-memory dataflow model using NumPy tensor buffers "
+    "and Python dictionary payloads. Data entities comprise Patient Demographics, Radiographic Tensors, Saliency Matrices, CURB-65 Vital Signs, and Generated PDF Streams. Figure 9 depicts the data architecture entity relationships.",
+    space_after=120
 ))
+b.append(img_drawing("rId37", 5486400, 2715490, 37, "Fig9", "System Data Architecture"))
+b.append(cap("Figure", 9, "System Data Architecture: In-Memory Entity Relationships and Stateless Privacy-Preserving Dataflow Pipeline"))
 
 # =========================================================================
 # CHAPTER 9: USER INTERFACE
@@ -1023,7 +939,6 @@ algo1_code = [
     "ALGORITHM ComputeGradCAMHeatmap",
     "INPUT : Model M, InputImage X of shape (224, 224, 3), TargetLayerName L_name",
     "OUTPUT: Normalized Heatmap H of shape (224, 224), OverlaidImage I_overlay",
-    "--------------------------------------------------------------------------------",
     "1. INITIALIZE GradientModel GM extracting activations A of layer L_name and predictions Y",
     "2. WITH GradientTape as tape:",
     "     a. FORWARD pass: (A, Y) = GM(X)",
@@ -1039,7 +954,14 @@ algo1_code = [
     "10. BLEND images: I_overlay = alpha * H_color + (1 - alpha) * X",
     "11. RETURN (H, I_overlay)"
 ]
-b.append(code_box(algo1_code))
+for line in algo1_code:
+    if line.startswith("ALGORITHM"):
+        b.append(p(line, bold=True, space_before=100, space_after=40, left_indent=360))
+    elif line.startswith("INPUT") or line.startswith("OUTPUT"):
+        b.append(p(line, italic=True, space_before=20, space_after=40, left_indent=360))
+    else:
+        spaces = len(line) - len(line.lstrip())
+        b.append(p(line.strip(), space_before=20, space_after=30, left_indent=360 + spaces * 100))
 b.append(p("Algorithm 1: Mathematical Gradient-Weighted Class Activation Mapping (Grad-CAM) with Thermal Blending", bold=True, space_after=160))
 
 # 10.2 Algorithm 2: Thoracic Radiomic Opacity Analysis
@@ -1052,7 +974,6 @@ algo2_code = [
     "ALGORITHM AnalyzeThoracicRadiograph",
     "INPUT : Frontal Chest Radiograph img_rgb of shape (H, W, 3)",
     "OUTPUT: FindingsDictionary containing consolidation_index, asymmetry, prob_boost",
-    "--------------------------------------------------------------------------------",
     "1. CONVERT img_rgb to single-channel grayscale I_gray",
     "2. NORMALIZE pixel values: I_norm = I_gray / 255.0",
     "3. DEFINE anatomical coordinate masks:",
@@ -1074,7 +995,14 @@ algo2_code = [
     "         prob_boost = 0.42 * (MAX(R_right, R_left) / 0.82)",
     "9. RETURN FindingsDictionary(prob_boost, consolidation_index, Asym, R_max)"
 ]
-b.append(code_box(algo2_code))
+for line in algo2_code:
+    if line.startswith("ALGORITHM"):
+        b.append(p(line, bold=True, space_before=100, space_after=40, left_indent=360))
+    elif line.startswith("INPUT") or line.startswith("OUTPUT"):
+        b.append(p(line, italic=True, space_before=20, space_after=40, left_indent=360))
+    else:
+        spaces = len(line) - len(line.lstrip())
+        b.append(p(line.strip(), space_before=20, space_after=30, left_indent=360 + spaces * 100))
 b.append(p("Algorithm 2: Lateral Thoracic Radiomic Parenchymal Opacity and Consolidation Indexing", bold=True, space_after=160))
 
 # 10.3 Algorithm 3: CURB-65 & PDF Report Assembly
@@ -1086,7 +1014,6 @@ algo3_code = [
     "ALGORITHM GenerateClinicalReport",
     "INPUT : PatientInfo P, DiagnosticResults D, OriginalImage img_orig, OverlayImage img_overlay",
     "OUTPUT: PDF Binary Stream pdf_bytes",
-    "--------------------------------------------------------------------------------",
     "1. EVALUATE CURB-65 Score:",
     "     score = confusion + urea + resp_rate_gte_30 + bp_low + age_gte_65",
     "     IF score == 0: triage = 'Low Risk (<1.5% mortality) -> Outpatient Home Care'",
@@ -1105,7 +1032,14 @@ algo3_code = [
     "5. COMPILE document: doc.build(flowables)",
     "6. RETURN buffer.getvalue()"
 ]
-b.append(code_box(algo3_code))
+for line in algo3_code:
+    if line.startswith("ALGORITHM"):
+        b.append(p(line, bold=True, space_before=100, space_after=40, left_indent=360))
+    elif line.startswith("INPUT") or line.startswith("OUTPUT"):
+        b.append(p(line, italic=True, space_before=20, space_after=40, left_indent=360))
+    else:
+        spaces = len(line) - len(line.lstrip())
+        b.append(p(line.strip(), space_before=20, space_after=30, left_indent=360 + spaces * 100))
 b.append(p("Algorithm 3: CURB-65 Severity Stratification and ReportLab Clinical PDF Compilation", bold=True, space_after=160))
 
 # =========================================================================

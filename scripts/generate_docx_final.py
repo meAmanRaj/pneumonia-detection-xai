@@ -11,7 +11,7 @@ import xml.sax.saxutils as saxutils
 def esc(text):
     return saxutils.escape(str(text))
 
-def p(text, style=None, bold=False, italic=False, underline=False, align=None, page_break_before=False, space_after=120, space_before=0, first_line_indent=0, size=None):
+def p(text, style=None, bold=False, italic=False, underline=False, align=None, page_break_before=False, space_after=120, space_before=0, first_line_indent=0, left_indent=0, size=None):
     pPr = []
     if style:
         pPr.append(f'<w:pStyle w:val="{style}"/>')
@@ -19,6 +19,8 @@ def p(text, style=None, bold=False, italic=False, underline=False, align=None, p
         pPr.append('<w:pageBreakBefore/>')
     if first_line_indent > 0:
         pPr.append(f'<w:ind w:firstLine="{first_line_indent}"/>')
+    elif left_indent > 0:
+        pPr.append(f'<w:ind w:left="{left_indent}"/>')
     
     spacing_attrs = []
     if space_before > 0:
