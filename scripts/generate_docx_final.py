@@ -30,10 +30,8 @@ def p(text, style=None, bold=False, italic=False, underline=False, align=None, p
         
     # Determine exact alignment as per Bennett University SCSET template:
     if align is None:
-        if style in ["FrontHeading", "Heading1", "Heading2", "Caption"]:
+        if style in ["FrontHeading", "Heading1", "Heading2", "Heading3", "Caption"]:
             align = "center"
-        elif style in ["Heading3"]:
-            align = "left"
         else:
             align = "both"  # Default body paragraphs are justified
             
@@ -56,8 +54,13 @@ def p(text, style=None, bold=False, italic=False, underline=False, align=None, p
 
 def h(level, text, page_break=False):
     style = f"Heading{level}" if isinstance(level, int) else level
-    align = "center" if style in ["Heading1", "Heading2", "FrontHeading"] else ("left" if style == "Heading3" else "both")
-    return p(text, style=style, page_break_before=page_break, space_before=240, space_after=140, align=align)
+    # All headings and subheadings are center-aligned as per template specifications
+    align = "center"
+    underline = True if style in ["Heading1", "Heading2", "FrontHeading"] else False
+    bold = True
+    space_b = 320 if style in ["Heading1", "FrontHeading"] else (240 if style == "Heading2" else 180)
+    space_a = 160 if style in ["Heading1", "FrontHeading"] else (120 if style == "Heading2" else 100)
+    return p(text, style=style, bold=bold, underline=underline, page_break_before=page_break, space_before=space_b, space_after=space_a, align=align)
 
 def toc_entry(title, page, level=1):
     style = f"TOC{level}"

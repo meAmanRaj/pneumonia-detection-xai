@@ -69,21 +69,21 @@ b.append(
 # =========================================================================
 # DECLARATION (Heading Center & Underlined, On its own page)
 # =========================================================================
-b.append(p("DECLARATION", style="FrontHeading", bold=True, underline=True, align="center", page_break_before=False, space_before=140, space_after=240))
+b.append(p("DECLARATION", style="FrontHeading", bold=True, underline=True, align="center", page_break_before=False, space_before=140, space_after=200))
 b.append(p(
     "We hereby declare that the work which is being presented in the report entitled “Pneumonia Detection from Chest X-ray Images Using Deep Learning”, "
     "is an authentic record of our own work carried out during the period from August 2026 to November 2026 at the School of Computer Science Engineering and Technology, "
-    "Bennett University, Greater Noida.", align="both", first_line_indent=720, space_after=160
+    "Bennett University, Greater Noida.", align="both", first_line_indent=720, space_after=140
 ))
 b.append(p(
     "The matters and the results presented in this report have not been submitted by us for the award of any other degree elsewhere.",
-    align="both", first_line_indent=720, space_after=300
+    align="both", first_line_indent=720, space_after=180
 ))
-b.append(p("Signature of Candidate", align="right", space_before=400, space_after=200))
-b.append(p("Aman Raj", bold=True, align="right", space_before=0, space_after=0))
-b.append(p("(Enroll. No. E23CSEU0928)", align="right", space_before=0, space_after=140))
-b.append(p("Raaghav Sharma", bold=True, align="right", space_before=140, space_after=0))
-b.append(p("(Enroll. No. E23CSEU0914)", align="right", space_before=0, space_after=200))
+b.append(p("Signature of Candidate", align="right", space_before=180, space_after=120))
+b.append(p("Aman Raj", bold=True, align="right", space_before=0, space_after=20))
+b.append(p("(Enroll. No. E23CSEU0928)", align="right", space_before=0, space_after=100))
+b.append(p("Raaghav Sharma", bold=True, align="right", space_before=60, space_after=20))
+b.append(p("(Enroll. No. E23CSEU0914)", align="right", space_before=0, space_after=140))
 
 # =========================================================================
 # ACKNOWLEDGEMENT (Heading Center & Underlined, On its own page)
@@ -456,6 +456,10 @@ b.append(p(
 
 # 4.1 Review of Existing Systems
 b.append(h(2, "4.1. Review of Existing Systems"))
+b.append(p(
+    "A comparative review of prominent existing computer-aided diagnostic solutions, academic benchmarks, and commercial clinical platforms is presented in Table 4.",
+    space_after=140
+))
 b.append(cap("Table", 4, "Comparison of Existing Systems"))
 t4_headers = ["System / Approach", "Description", "Strengths", "Limitations"]
 t4_rows = [
@@ -477,6 +481,10 @@ b.append(p(
 
 # 4.3 Project Feasibility
 b.append(h(2, "4.3. Project Feasibility"))
+b.append(p(
+    "The feasibility of the proposed system was evaluated across technical, operational, economic, schedule, and ethical dimensions, as detailed in Table 5.",
+    space_after=140
+))
 b.append(cap("Table", 5, "Feasibility Analysis"))
 t5_headers = ["Feasibility Dimension", "Assessment Details", "Verdict"]
 t5_rows = [
@@ -499,6 +507,10 @@ b.append(p(
 
 # 5.1 Objectives of the Proposed Work
 b.append(h(2, "5.1. Objectives of the Proposed Work"))
+b.append(p(
+    "The core objectives of the proposed research, along with their corresponding success criteria, implementation methods, and deliverable artifacts, are mapped in Table 6.",
+    space_after=140
+))
 b.append(cap("Table", 6, "Objective–Method Mapping"))
 t6_headers = ["#", "Objective", "Success Metric", "Method / Approach", "Deliverable"]
 t6_rows = [
@@ -561,6 +573,10 @@ b.append(p(
 
 # 5.4 Evaluation Plan
 b.append(h(2, "5.4. Evaluation Plan"))
+b.append(p(
+    "To objectively quantify model efficacy and clinical safety, the system is assessed against six quantitative diagnostic metrics detailed in Table 7.",
+    space_after=140
+))
 b.append(cap("Table", 7, "Evaluation Metrics"))
 t7_headers = ["Metric", "Mathematical Definition", "Clinical Acceptance Target"]
 t7_rows = [
@@ -588,29 +604,34 @@ b.append(p(
 # 6.1 Project Lifecycle
 b.append(h(2, "6.1. Project Lifecycle"))
 b.append(p(
-    "The team adopted an Agile/Scrum engineering framework organized into four 3-week iterations (Sprints). Agile was selected for its adaptability "
-    "in addressing deep learning convergence challenges and incorporating ongoing clinical usability feedback. Figure 3 illustrates the Gantt timeline.",
-    space_after=140
+    "The engineering lifecycle was governed by an Agile/Scrum process model. Agile was selected because deep learning development requires rapid empirical experimentation, continuous hyperparameter tuning, and iterative refinement of clinical user interfaces based on ongoing feedback. Work was organized into 3 primary development iterations of about 4 weeks each, followed by review and retrospective ceremonies at the conclusion of each milestone:",
+    space_after=120
 ))
+b.append(bullet("Iteration 1 (Data Engineering, Preprocessing & Baseline CNN): Focus centered on acquiring and auditing the Kermany pediatric chest radiograph cohort, implementing stratified 85/15 train-test splitting, data augmentation pipelines (rotation, horizontal flip, zoom), and training a custom 4-stage convolutional neural network baseline to establish initial benchmark metrics (~86.5% accuracy)."))
+b.append(bullet("Iteration 2 (DenseNet121 Transfer Learning, Radiomics & Grad-CAM Explainability): Focus shifted to deep transfer learning using DenseNet121 pre-trained on ImageNet, fine-tuning higher dense blocks to achieve 93.8% test accuracy and 96.5% sensitivity. In parallel, the mathematical Grad-CAM pipeline was engineered targeting the conv5_block16_2_conv feature layer, accompanied by a lateral thoracic radiomic opacity analyzer to suppress false-positive cardiac shadow activations."))
+b.append(bullet("Iteration 3 (Clinical Suite Development, CURB-65 & System Validation): Focus concentrated on clinical integration, designing the 4-tab Streamlit web application, embedding evidence-based bacterial versus viral treatment protocols, building the interactive CURB-65 severity calculator, integrating automated ReportLab 4.x clinical PDF report generation, and conducting end-to-end integration and smoke testing."))
+b.append(p("Figure 3 illustrates the project timeline and iteration schedule across the complete 12-week development lifecycle.", space_after=120))
 gantt_diagram = [
     "+-----------------------------------------------------------------------------------------+",
     "|                           PROJECT GANTT TIMELINE (12 WEEKS)                             |",
     "+-----------------------------------------------------------------------------------------+",
-    "| Sprint 1 (Wk 1-3) : Dataset Curation, 85/15 Stratified Split, Custom CNN Baseline       |",
-    "|                     [████████████]                                                      |",
-    "| Sprint 2 (Wk 4-6) : DenseNet121 Transfer Learning, Grad-CAM Backpropagation Engine      |",
-    "|                                   [████████████]                                        |",
-    "| Sprint 3 (Wk 7-9) : Lateral Radiomics, CURB-65 Triage, Streamlit 4-Tab Web Architecture|",
-    "|                                                 [████████████]                          |",
-    "| Sprint 4 (Wk 10-12): ReportLab PDF Generator, Clinical Evaluation, Final Capstone Report|",
-    "|                                                               [████████████]            |",
+    "| Iteration 1 (Wk 1-4) : Dataset Curation, 85/15 Stratified Split, Custom CNN Baseline     |",
+    "|                        [████████████████]                                               |",
+    "| Iteration 2 (Wk 5-8) : DenseNet121 Transfer Learning, Grad-CAM & Radiomics Engine        |",
+    "|                                         [████████████████]                              |",
+    "| Iteration 3 (Wk 9-12): Clinical Suite, CURB-65 Triage, ReportLab PDF & System Validation|",
+    "|                                                          [████████████████]             |",
     "+-----------------------------------------------------------------------------------------+"
 ]
 b.append(code_box(gantt_diagram))
-b.append(cap("Figure", 3, "Project Timeline (Gantt Chart): 12-Week Agile Iteration Schedule across Four Sprints"))
+b.append(cap("Figure", 3, "Project Timeline (Gantt Chart): 12-Week Agile Iteration Schedule across Three 4-Week Iterations"))
 
 # 6.2 Project Setup
 b.append(h(2, "6.2. Project Setup"))
+b.append(p(
+    "Tools and technologies were selected based on three rigorous criteria: empirical diagnostic accuracy in medical imaging literature, memory-efficient real-time inference latency (< 1.5 seconds), and open-source cross-platform clinical deployability. Python 3.12 and TensorFlow/Keras were chosen for deep learning modeling and Grad-CAM computation, OpenCV for thoracic radiomic analysis, Streamlit for lightweight reactive user interface design, and ReportLab for automated vector PDF report generation. Table 8 details the key setup decisions governing the project.",
+    space_after=140
+))
 b.append(cap("Table", 8, "Project Setup Decisions"))
 t8_headers = ["#", "Decision Category", "Technical Choice & Justification"]
 t8_rows = [
@@ -676,6 +697,10 @@ b.append(p(
 
 # 7.1 Tracking
 b.append(h(2, "7.1. Tracking"))
+b.append(p(
+    "Project progress, bug resolution, and architectural revisions were systematically tracked across multi-tier collaborative platforms. Development progress was monitored through weekly sprint milestones and task boards aligned with Scrum user stories. Defect tracking was managed via categorized issue logs capturing model training anomalies, GPU memory constraints, and user interface rendering bugs. Source code versioning and release tags were governed using Git with isolated feature branching, continuous integration smoke testing, and semantic commit messaging (tracking commit hash cfd4c38), ensuring full reproducibility and auditability. Table 12 summarizes the tracking mechanisms employed across project domains.",
+    space_after=140
+))
 b.append(cap("Table", 12, "Tracking"))
 t12_headers = ["Tracking Domain", "Mechanism & Platform Description", "Tracking Artifact / Location"]
 t12_rows = [
@@ -719,6 +744,10 @@ b.append(tbl(t15_headers, t15_rows, [2000, 3200, 2400, 1760]))
 
 # 7.3 Deliverables
 b.append(h(2, "7.3. Deliverables"))
+b.append(p(
+    "The complete suite of project deliverables is formally handed over to the Department of Computer Science Engineering and Technology (SCSET), academic evaluators, and clinical research collaborators, accompanied by modular documentation, containerized environments, and reproducible test suites to ensure seamless long-term maintenance and clinical integration. Table 16 delineates each delivered artifact.",
+    space_after=140
+))
 b.append(cap("Table", 16, "Project Deliverables"))
 t16_headers = ["#", "Deliverable Item", "Format & Description"]
 t16_rows = [
@@ -751,6 +780,10 @@ b.append(p(
 
 # 8.2 Users and Roles
 b.append(h(2, "8.2. Users and Roles"))
+b.append(p(
+    "The clinical and administrative actors interacting with the system, along with their operational responsibilities and system touchpoints, are detailed in Table 17.",
+    space_after=140
+))
 b.append(cap("Table", 17, "System Users and Roles"))
 t17_headers = ["User Role", "Operational Responsibilities & Interactions"]
 t17_rows = [
@@ -1086,6 +1119,10 @@ b.append(p(
 
 # 11.1 Selection Rationale
 b.append(h(2, "11.1. Selection Rationale"))
+b.append(p(
+    "The selection of core algorithms and software frameworks, along with their roles, advantages, and rejected alternatives, is synthesized in Table 18.",
+    space_after=140
+))
 b.append(cap("Table", 18, "Algorithm / Technique Selection"))
 t18_headers = ["Algorithm / Technique", "Role in System", "Why Chosen Over Alternatives", "Alternatives Considered"]
 t18_rows = [
@@ -1136,6 +1173,10 @@ b.append(p(
 
 # 12.1 Design-to-Implementation Mapping
 b.append(h(2, "12.1. Design-to-Implementation Mapping"))
+b.append(p(
+    "The bidirectional mapping connecting user stories and design specifications to implemented software modules and validation test cases is outlined in Table 20.",
+    space_after=140
+))
 b.append(cap("Table", 20, "Requirements Traceability Matrix"))
 t20_headers = ["User Story / Req.", "Design Element", "Implemented Module / File", "Test Case ID", "Implementation Status"]
 t20_rows = [
@@ -1149,6 +1190,10 @@ b.append(tbl(t20_headers, t20_rows, [1800, 2000, 2200, 1400, 1960]))
 
 # 12.2 Deviations from the Design
 b.append(h(2, "12.2. Deviations from the Design"))
+b.append(p(
+    "During iterative prototyping, three architectural deviations were introduced to enhance clinical utility and diagnostic precision, summarized in Table 21.",
+    space_after=140
+))
 b.append(cap("Table", 21, "Design Deviations"))
 t21_headers = ["#", "Design Element", "Deviation Description & Clinical Reason", "Impact & System Resolution"]
 t21_rows = [
@@ -1177,6 +1222,10 @@ b.append(p(
 
 # 13.1 Implementation Environment
 b.append(h(2, "13.1. Implementation Environment"))
+b.append(p(
+    "The hardware, operating system, and software toolchain environment supporting system execution, deep learning training, and clinical evaluation are detailed in Table 22.",
+    space_after=140
+))
 b.append(cap("Table", 22, "Implementation Environment"))
 t22_headers = ["Component", "Specification Details"]
 t22_rows = [
@@ -1214,6 +1263,10 @@ b.append(cap("Figure", 13, "Module 2 Output: Interactive CURB-65 Severity Calcul
 
 # 13.3 Integration and Demonstration
 b.append(h(2, "13.3. Integration and Demonstration"))
+b.append(p(
+    "The end-to-end integration of the diagnostic system was verified across four comprehensive clinical demonstration scenarios detailed in Table 23.",
+    space_after=140
+))
 b.append(cap("Table", 23, "Demonstration Scenarios"))
 t23_headers = ["#", "Demonstration Scenario", "Execution Steps", "Observed Clinical Outcome"]
 t23_rows = [
@@ -1226,6 +1279,10 @@ b.append(tbl(t23_headers, t23_rows, [600, 2200, 3200, 3360]))
 
 # 13.4 Testing and Results
 b.append(h(2, "13.4. Testing and Results"))
+b.append(p(
+    "System verification was performed using automated unit tests and clinical validation runs; the consolidated results and verdicts are documented in Table 24.",
+    space_after=140
+))
 b.append(cap("Table", 24, "Test Results Summary"))
 t24_headers = ["Test ID", "Test Scope", "Input / Test Condition", "Expected Result", "Actual Result", "Verdict"]
 t24_rows = [
