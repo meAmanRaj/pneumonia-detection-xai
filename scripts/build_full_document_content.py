@@ -43,7 +43,7 @@ b.append(
     '<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:before="120" w:after="300" w:line="240" w:lineRule="auto"/></w:pPr>'
     '<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0">'
     '<wp:extent cx="1645920" cy="559480"/><wp:effectExtent l="0" t="0" r="0" b="0"/>'
-    '<wp:docPr id="1" name="" descr=""/>'
+    '<wp:docPr id="1" name="Picture 1"/>'
     '<wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr>'
     '<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">'
     '<pic:pic><pic:nvPicPr><pic:cNvPr id="0" name=""/><pic:cNvPicPr><a:picLocks noChangeAspect="1" noChangeArrowheads="1"/></pic:cNvPicPr></pic:nvPicPr>'
