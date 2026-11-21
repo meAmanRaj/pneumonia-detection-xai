@@ -346,6 +346,8 @@ b.append(
     '<w:p><w:pPr><w:sectPr w:rsidR="006120E3">'
     '<w:footerReference w:type="default" r:id="rId8"/>'
     '<w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="720" w:footer="720" w:gutter="0"/>'
+    '<w:pgNumType w:fmt="lowerRoman" w:start="2"/>'
+    '<w:cols w:space="720"/><w:docGrid w:linePitch="360"/>'
     '</w:sectPr></w:pPr></w:p>'
 )
 

@@ -56,9 +56,9 @@ def p(text, style=None, bold=False, italic=False, underline=False, align=None, p
 
 def h(level, text, page_break=False):
     style = f"Heading{level}" if isinstance(level, int) else level
-    # All headings and subheadings are center-aligned as per template specifications
+    # All headings and subheadings are center-aligned, bold, and underlined as per template specifications
     align = "center"
-    underline = True if style in ["Heading1", "Heading2", "FrontHeading"] else False
+    underline = True if style in ["Heading1", "Heading2", "Heading3", "FrontHeading"] else False
     bold = True
     space_b = 320 if style in ["Heading1", "FrontHeading"] else (240 if style == "Heading2" else 180)
     space_a = 160 if style in ["Heading1", "FrontHeading"] else (120 if style == "Heading2" else 100)
