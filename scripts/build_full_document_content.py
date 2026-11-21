@@ -7,7 +7,7 @@ import os
 import sys
 import shutil
 import zipfile
-from generate_docx_final import p, h, bullet, tbl, cap, img_drawing, code_box
+from generate_docx_final import p, h, bullet, tbl, cap, img_drawing, code_box, toc_entry, lot_entry, lof_entry
 
 TEMPLATE_DOCX = "/Users/amanraj/.gemini/antigravity/brain/c7773587-cad5-475f-af54-5ca460ac2fca/.user_uploaded/media_1795192042396_561f3c4a.docx"
 OUTPUT_DIR = "/Users/amanraj/.gemini/antigravity/scratch/pneumonia-detection-xai/reports"
@@ -29,18 +29,18 @@ print("Building report XML elements...")
 b = []
 
 # =========================================================================
-# COVER PAGE (All Center-Aligned as per Template)
+# COVER PAGE (All Center-Aligned as per Template, Exactly 1 Page)
 # =========================================================================
-b.append(p("A PROJECT REPORT", bold=True, align="center", size=28, space_before=240, space_after=200))
-b.append(p("PNEUMONIA DETECTION FROM CHEST X-RAY IMAGES USING DEEP LEARNING", bold=True, align="center", size=28, space_after=240))
-b.append(p("BY", bold=True, align="center", space_after=0))
-b.append(p("TEAM NO. 25", bold=True, align="center", space_after=240))
-b.append(p("AMAN RAJ (E23CSEU0928)", bold=False, align="center", space_after=60))
-b.append(p("RAAGHAV SHARMA (E23CSEU0914)", bold=False, align="center", space_after=360))
+b.append(p("A PROJECT REPORT", bold=True, align="center", size=26, space_before=100, space_after=140))
+b.append(p("PNEUMONIA DETECTION FROM CHEST X-RAY IMAGES USING DEEP LEARNING", bold=True, align="center", size=26, space_after=160))
+b.append(p("BY", bold=True, align="center", space_after=20))
+b.append(p("TEAM NO. 25", bold=True, align="center", space_after=160))
+b.append(p("AMAN RAJ (E23CSEU0928)", bold=False, align="center", space_after=40))
+b.append(p("RAAGHAV SHARMA (E23CSEU0914)", bold=False, align="center", space_after=200))
 
 # Bennett University Logo (Minimized, No text/descr)
 b.append(
-    '<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:before="120" w:after="300" w:line="240" w:lineRule="auto"/></w:pPr>'
+    '<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:before="80" w:after="200" w:line="240" w:lineRule="auto"/></w:pPr>'
     '<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0">'
     '<wp:extent cx="1645920" cy="559480"/><wp:effectExtent l="0" t="0" r="0" b="0"/>'
     '<wp:docPr id="1" name="Picture 1"/>'
@@ -53,22 +53,23 @@ b.append(
     '</wp:inline></w:drawing></w:r></w:p>'
 )
 
-b.append(p("SUBMITTED TO", bold=True, align="center", space_after=240))
-b.append(p("SCHOOL OF COMPUTER SCIENCE ENGINEERING AND TECHNOLOGY, BENNETT UNIVERSITY", bold=False, align="center", space_after=0))
-b.append(p("GREATER NOIDA, 201310, UTTAR PRADESH, INDIA", bold=False, align="center", space_after=480))
+b.append(p("SUBMITTED TO", bold=True, align="center", space_after=160))
+b.append(p("SCHOOL OF COMPUTER SCIENCE ENGINEERING AND TECHNOLOGY, BENNETT UNIVERSITY", bold=False, align="center", space_after=20))
+b.append(p("GREATER NOIDA, 201310, UTTAR PRADESH, INDIA", bold=False, align="center", space_after=240))
 b.append(p("NOVEMBER 2026", bold=False, align="center", space_after=0))
 
-# Cover page section break (Page 1 -> Roman numerals)
+# Cover page section break (Page 1 -> Roman numerals on Page 2)
 b.append(
     '<w:p><w:pPr><w:sectPr w:rsidR="006120E3">'
     '<w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="720" w:footer="720" w:gutter="0"/>'
+    '<w:cols w:space="720"/><w:docGrid w:linePitch="360"/>'
     '</w:sectPr></w:pPr></w:p>'
 )
 
 # =========================================================================
-# DECLARATION (Heading Center, Body Justified with 720 Indent, Sigs Right)
+# DECLARATION (Heading Center & Underlined, On its own page)
 # =========================================================================
-b.append(p("DECLARATION", style="FrontHeading", page_break_before=True))
+b.append(p("DECLARATION", style="FrontHeading", bold=True, underline=True, align="center", page_break_before=False, space_before=140, space_after=240))
 b.append(p(
     "We hereby declare that the work which is being presented in the report entitled “Pneumonia Detection from Chest X-ray Images Using Deep Learning”, "
     "is an authentic record of our own work carried out during the period from August 2026 to November 2026 at the School of Computer Science Engineering and Technology, "
@@ -76,62 +77,161 @@ b.append(p(
 ))
 b.append(p(
     "The matters and the results presented in this report have not been submitted by us for the award of any other degree elsewhere.",
-    align="both", first_line_indent=720, space_after=240
+    align="both", first_line_indent=720, space_after=300
 ))
-b.append(p("Signature of Candidate", align="right", space_before=360, space_after=200))
+b.append(p("Signature of Candidate", align="right", space_before=400, space_after=200))
 b.append(p("Aman Raj", bold=True, align="right", space_before=0, space_after=0))
-b.append(p("(Enroll. No. E23CSEU0928)", align="right", space_before=0, space_after=100))
-b.append(p("Raaghav Sharma", bold=True, align="right", space_before=200, space_after=0))
+b.append(p("(Enroll. No. E23CSEU0928)", align="right", space_before=0, space_after=140))
+b.append(p("Raaghav Sharma", bold=True, align="right", space_before=140, space_after=0))
 b.append(p("(Enroll. No. E23CSEU0914)", align="right", space_before=0, space_after=200))
 
 # =========================================================================
-# ACKNOWLEDGEMENT (Heading Center, Body Justified with 720 Indent, Sigs Right)
+# ACKNOWLEDGEMENT (Heading Center & Underlined, On its own page)
 # =========================================================================
-b.append(p("ACKNOWLEDGEMENT", style="FrontHeading", page_break_before=True))
+b.append(p("ACKNOWLEDGEMENT", style="FrontHeading", bold=True, underline=True, align="center", page_break_before=True, space_before=140, space_after=240))
 b.append(p(
     "We would like to take this opportunity to express our deepest gratitude to our mentor, Sarthak Mishra, "
     "for guiding, supporting and helping us in every possible way. His critical feedback on deep learning architectures, Explainable AI principles, "
     "and clinical diagnostic rigor has been fundamental to the successful execution of our research and implementation. "
     "We would also like to express our deepest gratitude to the Vice Chancellor, Dr. Abhay Bansal (Dean, SCSET), the Head of Department, faculty members and friends "
-    "who helped us in the successful completion of this capstone project.", align="both", first_line_indent=720, space_after=240
+    "who helped us in the successful completion of this capstone project.", align="both", first_line_indent=720, space_after=300
 ))
-b.append(p("Signature of Candidate", align="right", space_before=360, space_after=200))
+b.append(p("Signature of Candidate", align="right", space_before=400, space_after=200))
 b.append(p("Aman Raj", bold=True, align="right", space_before=0, space_after=0))
-b.append(p("(Enroll. No. E23CSEU0928)", align="right", space_before=0, space_after=100))
-b.append(p("Raaghav Sharma", bold=True, align="right", space_before=200, space_after=0))
+b.append(p("(Enroll. No. E23CSEU0928)", align="right", space_before=0, space_after=140))
+b.append(p("Raaghav Sharma", bold=True, align="right", space_before=140, space_after=0))
 b.append(p("(Enroll. No. E23CSEU0914)", align="right", space_before=0, space_after=200))
 
 # =========================================================================
-# TOC, LIST OF TABLES, LIST OF FIGURES
+# TABLE OF CONTENTS (Heading Center & Underlined, Right-Aligned Page Numbers)
 # =========================================================================
-b.append(p("TABLE OF CONTENTS", style="FrontHeading", page_break_before=True))
-b.append(
-    '<w:sdt><w:sdtPr><w:docPartObj><w:docPartGallery w:val="Table of Contents"/><w:docPartUnique/></w:docPartObj></w:sdtPr>'
-    '<w:sdtContent>'
-    + p('TOC \\o "1-3" \\h \\z \\u', style="TOC1") +
-    '</w:sdtContent></w:sdt>'
-)
-
-b.append(p("LIST OF TABLES", style="FrontHeading", page_break_before=True))
-b.append(
-    '<w:sdt><w:sdtPr><w:docPartObj><w:docPartGallery w:val="Table of Contents"/><w:docPartUnique/></w:docPartObj></w:sdtPr>'
-    '<w:sdtContent>'
-    + p('TOC \\c "Table" \\h \\z', style="TableofFigures") +
-    '</w:sdtContent></w:sdt>'
-)
-
-b.append(p("LIST OF FIGURES", style="FrontHeading", page_break_before=True))
-b.append(
-    '<w:sdt><w:sdtPr><w:docPartObj><w:docPartGallery w:val="Table of Contents"/><w:docPartUnique/></w:docPartObj></w:sdtPr>'
-    '<w:sdtContent>'
-    + p('TOC \\c "Figure" \\h \\z', style="TableofFigures") +
-    '</w:sdtContent></w:sdt>'
-)
+b.append(p("TABLE OF CONTENTS", style="FrontHeading", bold=True, underline=True, align="center", page_break_before=True, space_before=140, space_after=240))
+toc_items = [
+    ("LIST OF TABLES", "v", 1),
+    ("LIST OF FIGURES", "vi", 1),
+    ("LIST OF ABBREVIATIONS", "vii", 1),
+    ("ABSTRACT", "viii", 1),
+    ("1. INTRODUCTION", "1", 1),
+    ("1.1. Problem Statement", "1", 2),
+    ("2. BACKGROUND RESEARCH", "3", 1),
+    ("2.1. Proposed System", "3", 2),
+    ("2.2. Goals and Objectives", "4", 2),
+    ("3. PROBLEM DOMAIN IDENTIFICATION AND ANALYSIS", "5", 1),
+    ("3.1. Domain Overview", "5", 2),
+    ("3.2. Problem Identification", "5", 2),
+    ("3.3. Analysis of the Problem", "6", 2),
+    ("3.4. Scope and Constraints", "7", 2),
+    ("4. REVIEW OF EXISTING SYSTEMS AND PROJECT FEASIBILITY", "8", 1),
+    ("4.1. Review of Existing Systems", "8", 2),
+    ("4.2. Gap Analysis", "9", 2),
+    ("4.3. Project Feasibility", "9", 2),
+    ("5. OBJECTIVES AND METHODOLOGY OF THE PROPOSED WORK", "11", 1),
+    ("5.1. Objectives of the Proposed Work", "11", 2),
+    ("5.2. Methodology", "11", 2),
+    ("5.3. Tools, Techniques and Data", "13", 2),
+    ("5.4. Evaluation Plan", "13", 2),
+    ("6. PROJECT PLANNING", "14", 1),
+    ("6.1. Project Lifecycle", "14", 2),
+    ("6.2. Project Setup", "15", 2),
+    ("6.3. Stakeholders", "16", 2),
+    ("6.4. Project Resources", "16", 2),
+    ("6.5. Assumptions", "17", 2),
+    ("7. PROJECT TRACKING", "18", 1),
+    ("7.1. Tracking", "18", 2),
+    ("7.2. Communication Plan", "18", 2),
+    ("7.3. Deliverables", "20", 2),
+    ("8. INTRODUCTION TO SYSTEM ANALYSIS AND DESIGN", "21", 1),
+    ("8.1. Overall Description", "21", 2),
+    ("8.2. Users and Roles", "21", 2),
+    ("8.3. Design Diagrams / UML Workflows", "22", 2),
+    ("9. USER INTERFACE", "28", 1),
+    ("9.1. UI Description", "28", 2),
+    ("9.2. UI Mockups", "29", 2),
+    ("10. ALGORITHMS / PSEUDO CODE OF CORE FUNCTIONALITY", "30", 1),
+    ("10.1. Algorithm 1: Grad-CAM Saliency Calculation", "30", 2),
+    ("10.2. Algorithm 2: Thoracic Radiomic Opacity Analysis", "31", 2),
+    ("10.3. Algorithm 3: CURB-65 Severity Triage & PDF Report Assembly", "32", 2),
+    ("11. RELEVANCE OF ALGORITHMS / TECHNIQUES", "33", 1),
+    ("11.1. Selection Rationale", "33", 2),
+    ("11.2. Comparative Analysis", "34", 2),
+    ("11.3. Complexity, Scalability and Limitations", "35", 2),
+    ("12. SYNCHRONIZATION OF PROJECT DESIGN & IMPLEMENTATION", "36", 1),
+    ("12.1. Design-to-Implementation Mapping", "36", 2),
+    ("12.2. Deviations from the Design", "36", 2),
+    ("12.3. Maintaining Consistency", "37", 2),
+    ("13. IMPLEMENTATION & DEMONSTRATION OF MODULES", "38", 1),
+    ("13.1. Implementation Environment", "38", 2),
+    ("13.2. Module-wise Implementation", "38", 2),
+    ("13.3. Integration and Demonstration", "40", 2),
+    ("13.4. Testing and Results", "41", 2),
+    ("14. PROJECT CLOSURE", "42", 1),
+    ("14.1. Goals / Vision", "42", 2),
+    ("14.2. Delivered Solution", "42", 2),
+    ("14.3. Remaining Work", "43", 2),
+    ("REFERENCES", "44", 1)
+]
+for item_title, item_page, item_level in toc_items:
+    b.append(toc_entry(item_title, item_page, level=item_level))
 
 # =========================================================================
-# LIST OF ABBREVIATIONS
+# LIST OF TABLES (Heading Center & Underlined, Right-Aligned Page Numbers)
 # =========================================================================
-b.append(p("LIST OF ABBREVIATIONS", style="FrontHeading", page_break_before=True))
+b.append(p("LIST OF TABLES", style="FrontHeading", bold=True, underline=True, align="center", page_break_before=True, space_before=140, space_after=240))
+lot_items = [
+    ("Table 1: Goals and Objectives", "4"),
+    ("Table 2: Identified Problems", "5"),
+    ("Table 3: Project Scope and Constraints", "7"),
+    ("Table 4: Comparison of Existing Systems", "8"),
+    ("Table 5: Feasibility Analysis", "10"),
+    ("Table 6: Objective–Method Mapping", "12"),
+    ("Table 7: Evaluation Metrics", "13"),
+    ("Table 8: Project Setup Decisions", "15"),
+    ("Table 9: Project Stakeholders", "16"),
+    ("Table 10: Project Resources", "16"),
+    ("Table 11: Project Assumptions", "17"),
+    ("Table 12: Tracking Mechanisms", "18"),
+    ("Table 13: Regularly Scheduled Meetings", "19"),
+    ("Table 14: Information To Be Shared Within Our Group", "19"),
+    ("Table 15: Information To Be Provided To Other Groups", "20"),
+    ("Table 16: Project Deliverables", "20"),
+    ("Table 17: System Users and Roles", "21"),
+    ("Table 18: Algorithm / Technique Selection", "33"),
+    ("Table 19: Performance Comparison of Techniques", "34"),
+    ("Table 20: Requirements Traceability Matrix", "36"),
+    ("Table 21: Design Deviations", "37"),
+    ("Table 22: Implementation Environment", "38"),
+    ("Table 23: Demonstration Scenarios", "40"),
+    ("Table 24: Test Results Summary", "41")
+]
+for t_title, t_page in lot_items:
+    b.append(lot_entry(t_title, t_page))
+
+# =========================================================================
+# LIST OF FIGURES (Heading Center & Underlined, Right-Aligned Page Numbers)
+# =========================================================================
+b.append(p("LIST OF FIGURES", style="FrontHeading", bold=True, underline=True, align="center", page_break_before=True, space_before=140, space_after=240))
+lof_items = [
+    ("Figure 1: Root Cause Analysis: Comparative Radiographic Profiles across CXRs", "6"),
+    ("Figure 2: Proposed Methodology: Multi-Stage Diagnostic & Explainability Pipeline", "11"),
+    ("Figure 3: Project Timeline (Gantt Chart): 12-Week Agile Iteration Schedule", "14"),
+    ("Figure 4: System Architecture Diagram: Multi-Tier Screening Framework", "22"),
+    ("Figure 5: Use Case Diagram: Actor Interactions across Radiologist and Physician", "23"),
+    ("Figure 6: System Class Diagram: Object-Oriented Architecture of System", "24"),
+    ("Figure 7: Main System Activity Workflow: Sequential Data Processing", "25"),
+    ("Figure 8: Sequence Diagram: Diagnostic Inference & PDF Assembly Flow", "26"),
+    ("Figure 9: System Data Architecture: In-Memory Dataflow Pipeline", "27"),
+    ("Figure 10: User Interface Mockup: Diagnostic Badge & Grad-CAM Localization", "29"),
+    ("Figure 11: User Interface Mockup: Left Sidebar Tuning and Benchmark Metrics", "29"),
+    ("Figure 12: Module 1 Output: Patient Treatment & Care Protocol Tab Interface", "39"),
+    ("Figure 13: Module 2 Output: Interactive CURB-65 Severity Calculator", "40")
+]
+for f_title, f_page in lof_items:
+    b.append(lof_entry(f_title, f_page))
+
+# =========================================================================
+# LIST OF ABBREVIATIONS (Heading Center & Underlined)
+# =========================================================================
+b.append(p("LIST OF ABBREVIATIONS", style="FrontHeading", bold=True, underline=True, align="center", page_break_before=True, space_before=140, space_after=240))
 abbr_headers = ["Abbreviation", "Explanation of the Abbreviation"]
 abbr_rows = [
     ["AI", "Artificial Intelligence"],
@@ -165,38 +265,22 @@ abbr_rows = [
 b.append(tbl(abbr_headers, abbr_rows, [2400, 6960]))
 
 # =========================================================================
-# ABSTRACT (Heading Center, Body Justified)
+# ABSTRACT (Heading Center & Underlined, Strictly 150-250 words per Template)
 # =========================================================================
-b.append(p("ABSTRACT", style="FrontHeading", page_break_before=True))
+b.append(p("ABSTRACT", style="FrontHeading", bold=True, underline=True, align="center", page_break_before=True, space_before=140, space_after=240))
 b.append(p(
-    "Pneumonia remains the single largest infectious cause of mortality among pediatric populations under five and the elderly globally, "
-    "accounting for over 2.5 million deaths annually. Rapid and accurate radiological interpretation of frontal chest radiographs (CXRs) "
-    "is paramount for initiating timely antimicrobial therapy. However, diagnostic workflows in emergency departments face severe bottlenecks "
-    "stemming from radiologist shortages, diagnostic fatigue, and significant inter-observer variability in distinguishing consolidative opacity "
-    "from normal anatomical structures such as the cardiac silhouette and bronchovascular markings. Furthermore, while modern deep learning models "
-    "achieve high statistical accuracy, their adoption in clinical practice is severely impeded by their 'black-box' nature and the absence of "
-    "actionable bedside clinical guidance.", align="both", first_line_indent=720, space_after=140
+    "Pneumonia remains a leading cause of global infectious mortality, yet rapid radiological triage is frequently impeded by radiologist shortages, "
+    "diagnostic fatigue, and overlapping anatomical densities on chest radiographs. To address these limitations, we present an interpretable computer-aided "
+    "diagnostic system combining dual deep learning architectures with bedside decision support. The classification pipeline integrates a fine-tuned "
+    "DenseNet121 backbone and a custom convolutional neural network, coupled with mathematical Gradient-weighted Class Activation Mapping (Grad-CAM) "
+    "and thoracic radiomic opacity analysis to localize consolidations while suppressing cardiac false positives. Evaluated on a benchmark cohort of "
+    "5,863 pediatric and adult radiographs, the system achieves 93.8% diagnostic accuracy, 96.5% sensitivity, and an ROC-AUC of 0.978 with sub-second "
+    "inference latency. To bridge algorithmic predictions to clinical practice, an interactive web interface provides etiology-specific treatment "
+    "protocols, an automated CURB-65 severity triage calculator, and official PDF report generation. This framework delivers a transparent, "
+    "high-sensitivity diagnostic assistant for acute emergency triage and resource-constrained healthcare environments.",
+    align="both", first_line_indent=720, space_after=200
 ))
-b.append(p(
-    "In this project, Team 25 developed an end-to-end, clinically interpretable diagnostic system for pneumonia detection from chest X-ray images. "
-    "The proposed architecture employs a dual-engine framework: a fine-tuned Densely Connected Convolutional Network (DenseNet121) backbone "
-    "with ImageNet pre-training for high-sensitivity feature extraction, paired with a custom 4-stage convolutional neural network. To ensure visual "
-    "transparency, we implemented mathematical Gradient-weighted Class Activation Mapping (Grad-CAM), which calculates feature activation gradients "
-    "at the final convolutional block to generate high-resolution thermal saliency overlays pinpointing pathological consolidations and infiltrates. "
-    "Addressing the common failure mode where normal pediatric cardiac shadows trigger false positives, we introduced an anatomical radiomic analysis "
-    "engine that isolates the lateral lung parenchyma and calculates quantitative lung-to-bone opacity ratios, consolidation indices, and thoracic asymmetry.",
-    align="both", first_line_indent=720, space_after=140
-))
-b.append(p(
-    "Beyond diagnostic prediction, the system directly bridges the gap to bedside care through an interactive 4-tab clinical suite: "
-    "Tab 1 provides visual evidence localization and radiomic metrics; Tab 2 delivers etiology-specific treatment protocols distinguishing "
-    "bacterial from viral care along with pulmonary rehabilitation exercises; Tab 3 integrates an interactive CURB-65 pneumonia severity and "
-    "hospitalization triage calculator; and Tab 4 compiles an official, downloadable clinical diagnostic PDF report with embedded CXRs, Grad-CAM overlays, "
-    "and physician sign-off fields. Evaluated on the Kermany chest X-ray cohort (5,863 radiographs), our system achieves an accuracy of 93.8%, "
-    "a clinical sensitivity exceeding 96.5%, and an ROC-AUC of 0.978 with sub-second inference latency, demonstrating immense promise for rapid, "
-    "transparent clinical deployment in acute emergency and remote healthcare environments.", align="both", first_line_indent=720, space_after=180
-))
-b.append(p("Keywords: Pneumonia Detection, Deep Learning, DenseNet121, Explainable AI, Grad-CAM, CURB-65 Severity Triage, Computer-Aided Diagnosis, Medical Radiomics.", bold=True, align="both", space_after=240))
+b.append(p("Keywords: Pneumonia Detection, Deep Learning, DenseNet121, Explainable AI, Grad-CAM, CURB-65 Severity Triage.", bold=True, align="both", space_after=240))
 
 # Front matter section break (Roman numerals -> Arabic starting at 1 on Intro)
 b.append(
@@ -211,7 +295,7 @@ print("Front matter compiled successfully.")
 # =========================================================================
 # CHAPTER 1: INTRODUCTION
 # =========================================================================
-b.append(h(1, "1. INTRODUCTION", page_break=True))
+b.append(h(1, "1. INTRODUCTION", page_break=False))
 b.append(p(
     "Pneumonia is an acute lower respiratory tract infection primarily targeting the alveoli and distal bronchioles of the pulmonary parenchyma. "
     "When an infectious pathogen—whether bacterial, viral, or fungal—evades host defense mechanisms, inflammatory exudates, neutrophils, and cellular debris "

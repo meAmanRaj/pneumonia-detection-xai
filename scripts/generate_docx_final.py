@@ -11,7 +11,7 @@ import xml.sax.saxutils as saxutils
 def esc(text):
     return saxutils.escape(str(text))
 
-def p(text, style=None, bold=False, italic=False, align=None, page_break_before=False, space_after=120, space_before=0, first_line_indent=0, size=None):
+def p(text, style=None, bold=False, italic=False, underline=False, align=None, page_break_before=False, space_after=120, space_before=0, first_line_indent=0, size=None):
     pPr = []
     if style:
         pPr.append(f'<w:pStyle w:val="{style}"/>')
@@ -46,6 +46,8 @@ def p(text, style=None, bold=False, italic=False, align=None, page_break_before=
         rPr.append('<w:b/><w:bCs/>')
     if italic:
         rPr.append('<w:i/><w:iCs/>')
+    if underline:
+        rPr.append('<w:u w:val="single"/>')
     if size:
         rPr.append(f'<w:sz w:val="{size}"/><w:szCs w:val="{size}"/>')
     rPr_xml = f'<w:rPr>{"".join(rPr)}</w:rPr>' if rPr else ''
@@ -56,6 +58,34 @@ def h(level, text, page_break=False):
     style = f"Heading{level}" if isinstance(level, int) else level
     align = "center" if style in ["Heading1", "Heading2", "FrontHeading"] else ("left" if style == "Heading3" else "both")
     return p(text, style=style, page_break_before=page_break, space_before=240, space_after=140, align=align)
+
+def toc_entry(title, page, level=1):
+    style = f"TOC{level}"
+    return (
+        f'<w:p><w:pPr><w:pStyle w:val="{style}"/></w:pPr>'
+        f'<w:r><w:t xml:space="preserve">{esc(title)}</w:t></w:r>'
+        f'<w:r><w:tab/></w:r>'
+        f'<w:r><w:t>{esc(page)}</w:t></w:r>'
+        f'</w:p>'
+    )
+
+def lot_entry(title, page):
+    return (
+        f'<w:p><w:pPr><w:pStyle w:val="TableofFigures"/></w:pPr>'
+        f'<w:r><w:t xml:space="preserve">{esc(title)}</w:t></w:r>'
+        f'<w:r><w:tab/></w:r>'
+        f'<w:r><w:t>{esc(page)}</w:t></w:r>'
+        f'</w:p>'
+    )
+
+def lof_entry(title, page):
+    return (
+        f'<w:p><w:pPr><w:pStyle w:val="TableofFigures"/></w:pPr>'
+        f'<w:r><w:t xml:space="preserve">{esc(title)}</w:t></w:r>'
+        f'<w:r><w:tab/></w:r>'
+        f'<w:r><w:t>{esc(page)}</w:t></w:r>'
+        f'</w:p>'
+    )
 
 def bullet(text):
     return (
