@@ -56,9 +56,9 @@ def p(text, style=None, bold=False, italic=False, underline=False, align=None, p
 
 def h(level, text, page_break=False):
     style = f"Heading{level}" if isinstance(level, int) else level
-    # All headings and subheadings are center-aligned, bold, and underlined as per template specifications
+    # Chapter headings and subheadings are center-aligned, bold, and underlined as per template specifications
     align = "center"
-    underline = True if style in ["Heading1", "Heading2", "Heading3", "FrontHeading"] else False
+    underline = True if style in ["Heading1", "Heading2"] else False
     bold = True
     space_b = 320 if style in ["Heading1", "FrontHeading"] else (240 if style == "Heading2" else 180)
     space_a = 160 if style in ["Heading1", "FrontHeading"] else (120 if style == "Heading2" else 100)
@@ -67,7 +67,7 @@ def h(level, text, page_break=False):
 def toc_entry(title, page, level=1):
     style = f"TOC{level}"
     return (
-        f'<w:p><w:pPr><w:pStyle w:val="{style}"/></w:pPr>'
+        f'<w:p><w:pPr><w:pStyle w:val="{style}"/><w:tabs><w:tab w:val="right" w:leader="dot" w:pos="9350"/></w:tabs></w:pPr>'
         f'<w:r><w:t xml:space="preserve">{esc(title)}</w:t></w:r>'
         f'<w:r><w:tab/></w:r>'
         f'<w:r><w:t>{esc(page)}</w:t></w:r>'
@@ -76,7 +76,7 @@ def toc_entry(title, page, level=1):
 
 def lot_entry(title, page):
     return (
-        f'<w:p><w:pPr><w:pStyle w:val="TableofFigures"/></w:pPr>'
+        f'<w:p><w:pPr><w:pStyle w:val="TableofFigures"/><w:tabs><w:tab w:val="right" w:leader="dot" w:pos="9350"/></w:tabs></w:pPr>'
         f'<w:r><w:t xml:space="preserve">{esc(title)}</w:t></w:r>'
         f'<w:r><w:tab/></w:r>'
         f'<w:r><w:t>{esc(page)}</w:t></w:r>'
@@ -85,7 +85,7 @@ def lot_entry(title, page):
 
 def lof_entry(title, page):
     return (
-        f'<w:p><w:pPr><w:pStyle w:val="TableofFigures"/></w:pPr>'
+        f'<w:p><w:pPr><w:pStyle w:val="TableofFigures"/><w:tabs><w:tab w:val="right" w:leader="dot" w:pos="9350"/></w:tabs></w:pPr>'
         f'<w:r><w:t xml:space="preserve">{esc(title)}</w:t></w:r>'
         f'<w:r><w:tab/></w:r>'
         f'<w:r><w:t>{esc(page)}</w:t></w:r>'

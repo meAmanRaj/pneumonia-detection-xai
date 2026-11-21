@@ -126,9 +126,9 @@ b.append(
 )
 
 # =========================================================================
-# DECLARATION (Heading Center & Underlined, On its own page)
+# DECLARATION (Heading Center, Bold, On its own page)
 # =========================================================================
-b.append(p("DECLARATION", style="FrontHeading", bold=True, underline=True, align="center", page_break_before=False, space_before=140, space_after=200))
+b.append(p("DECLARATION", style="FrontHeading", bold=True, underline=False, align="center", page_break_before=False, space_before=140, space_after=200))
 b.append(p(
     "We hereby declare that the work which is being presented in the report entitled “Pneumonia Detection from Chest X-ray Images Using Deep Learning”, "
     "is an authentic record of our own work carried out during the period from August 2026 to November 2026 at the School of Computer Science Engineering and Technology, "
@@ -145,9 +145,9 @@ b.append(p("Raaghav Sharma", bold=True, align="right", space_before=60, space_af
 b.append(p("(Enroll. No. E23CSEU0914)", align="right", space_before=0, space_after=140))
 
 # =========================================================================
-# ACKNOWLEDGEMENT (Heading Center & Underlined, On its own page)
+# ACKNOWLEDGEMENT (Heading Center, Bold, On its own page)
 # =========================================================================
-b.append(p("ACKNOWLEDGEMENT", style="FrontHeading", bold=True, underline=True, align="center", page_break_before=True, space_before=140, space_after=240))
+b.append(p("ACKNOWLEDGEMENT", style="FrontHeading", bold=True, underline=False, align="center", page_break_before=True, space_before=140, space_after=240))
 b.append(p(
     "We would like to take this opportunity to express our deepest gratitude to our mentor, Sarthak Mishra, "
     "for guiding, supporting and helping us in every possible way. His critical feedback on deep learning architectures, Explainable AI principles, "
@@ -162,14 +162,14 @@ b.append(p("Raaghav Sharma", bold=True, align="right", space_before=140, space_a
 b.append(p("(Enroll. No. E23CSEU0914)", align="right", space_before=0, space_after=200))
 
 # =========================================================================
-# TABLE OF CONTENTS (Heading Center & Underlined, Right-Aligned Page Numbers)
+# TABLE OF CONTENTS (Heading Center, Bold, Right-Aligned Page Numbers)
 # =========================================================================
-b.append(p("TABLE OF CONTENTS", style="FrontHeading", bold=True, underline=True, align="center", page_break_before=True, space_before=140, space_after=240))
+b.append(p("TABLE OF CONTENTS", style="FrontHeading", bold=True, underline=False, align="center", page_break_before=True, space_before=140, space_after=240))
 toc_items = [
-    ("LIST OF TABLES", "v", 1),
-    ("LIST OF FIGURES", "vi", 1),
-    ("LIST OF ABBREVIATIONS", "vii", 1),
-    ("ABSTRACT", "viii", 1),
+    ("LIST OF TABLES", "vi", 1),
+    ("LIST OF FIGURES", "vii", 1),
+    ("LIST OF ABBREVIATIONS", "viii", 1),
+    ("ABSTRACT", "ix", 1),
     ("1. INTRODUCTION", "1", 1),
     ("1.1. Problem Statement", "1", 2),
     ("2. BACKGROUND RESEARCH", "3", 1),
@@ -328,18 +328,17 @@ b.append(tbl(abbr_headers, abbr_rows, [2400, 6960]))
 # =========================================================================
 b.append(p("ABSTRACT", style="FrontHeading", bold=True, underline=True, align="center", page_break_before=True, space_before=140, space_after=240))
 b.append(p(
-    "Pneumonia remains a leading cause of global infectious mortality, yet rapid radiological triage is frequently impeded by radiologist shortages, "
-    "diagnostic fatigue, and overlapping anatomical densities on chest radiographs. To address these limitations, we present an interpretable computer-aided "
-    "diagnostic system combining dual deep learning architectures with bedside decision support. The classification pipeline integrates a fine-tuned "
-    "DenseNet121 backbone and a custom convolutional neural network, coupled with mathematical Gradient-weighted Class Activation Mapping (Grad-CAM) "
-    "and thoracic radiomic opacity analysis to localize consolidations while suppressing cardiac false positives. Evaluated on a benchmark cohort of "
-    "5,863 pediatric and adult radiographs, the system achieves 93.8% diagnostic accuracy, 96.5% sensitivity, and an ROC-AUC of 0.978 with sub-second "
-    "inference latency. To bridge algorithmic predictions to clinical practice, an interactive web interface provides etiology-specific treatment "
-    "protocols, an automated CURB-65 severity triage calculator, and official PDF report generation. This framework delivers a transparent, "
-    "high-sensitivity diagnostic assistant for acute emergency triage and resource-constrained healthcare environments.",
-    align="both", first_line_indent=720, space_after=200
+    "Pneumonia remains a leading cause of global pediatric infectious mortality, where clinical triage is frequently hindered by specialist shortages, "
+    "diagnostic fatigue, and overlapping anatomical shadows on chest radiographs. To address these limitations, we developed an explainable computer-aided "
+    "diagnostic system combining dual deep learning architectures—a fine-tuned DenseNet121 backbone and a custom convolutional neural network—with mathematical "
+    "Gradient-weighted Class Activation Mapping (Grad-CAM) and thoracic radiomic opacity indexing. Evaluated on a benchmark cohort of 5,863 pediatric chest radiographs, "
+    "the proposed DenseNet121 model achieves 93.8% test accuracy, 96.5% sensitivity, and an ROC-AUC of 0.978 with sub-second inference latency. "
+    "To bridge machine learning predictions to bedside practice, an interactive clinical dashboard delivers targeted bacterial versus viral treatment protocols, "
+    "an automated CURB-65 severity triage calculator, and hospital-ready PDF report generation. This framework provides an interpretable, high-sensitivity diagnostic assistant "
+    "for emergency triage and resource-constrained clinics.",
+    align="both", first_line_indent=720, space_after=180
 ))
-b.append(p("Keywords: Pneumonia Detection, Deep Learning, DenseNet121, Explainable AI, Grad-CAM, CURB-65 Severity Triage.", bold=True, align="both", space_after=240))
+b.append(p("Keywords: Pneumonia Detection, Deep Learning, DenseNet121, Explainable AI, Grad-CAM, CURB-65 Severity Triage.", bold=True, align="both", space_after=200))
 
 # Front matter section break (Roman numerals -> Arabic starting at 1 on Intro)
 b.append(
@@ -604,6 +603,14 @@ b.append(p(
     "depicting pediatric patients between one and five years old across two diagnostic categories: Normal (1,583 images) and Pneumonia (4,273 images, "
     "including 2,780 bacterial and 1,493 viral). To overcome the Kaggle distribution flaw where the validation directory contained only 16 images, "
     "our data pipeline programmatically carves out an 85/15 stratified split from the training partition to ensure reliable early stopping and hyperparameter tuning.",
+    space_after=140
+))
+b.append(p(
+    "Tools and Techniques Selection: Tools and frameworks were selected based on three critical criteria: computational efficiency, diagnostic sensitivity, "
+    "and bedside deployability. Python 3.12 and TensorFlow 2.16 / Keras 3 were chosen as the core modeling platform for seamless transfer learning and automatic gradient computation. "
+    "DenseNet121 was selected for its dense connectivity pattern that enables maximum feature reuse and superior sensitivity on radiologic consolidations. "
+    "Grad-CAM was chosen for visual explainability because it computes exact gradient-weighted heatmaps without requiring architecture modifications. "
+    "OpenCV was selected for fast, deterministic thoracic lung masking, Streamlit for a low-latency reactive clinical UI, and ReportLab for automated, vector-quality PDF report generation.",
     space_after=140
 ))
 

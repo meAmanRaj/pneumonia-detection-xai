@@ -17,6 +17,7 @@ from reportlab.platypus import (
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
+from reportlab.pdfbase.pdfmetrics import stringWidth
 from reportlab.pdfgen import canvas
 
 BASE_DIR = "/Users/amanraj/.gemini/antigravity/scratch/pneumonia-detection-xai"
@@ -47,15 +48,15 @@ class NumberedCanvas(canvas.Canvas):
         p = self._pageNumber
         if p == 1:
             return  # Cover page: no headers or footers
-        elif p <= 8:
-            # Front matter: Roman numerals ii to viii
-            romans = ['', 'i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii']
+        elif p <= 9:
+            # Front matter: Roman numerals ii to ix
+            romans = ['', 'i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii', 'ix']
             val = romans[p] if p < len(romans) else str(p)
             self.setFont('Helvetica', 10)
             self.drawCentredString(306, 36, val)
         else:
             # Body matter: Arabic numerals starting at 1 on Intro
-            arabic = str(p - 8)
+            arabic = str(p - 9)
             self.setFont('Helvetica', 10)
             self.drawCentredString(306, 36, arabic)
             
@@ -71,15 +72,19 @@ styles = getSampleStyleSheet()
 base = styles['Normal']
 
 style_cover_title = ParagraphStyle(
-    'CoverTitle', parent=base, fontName='Helvetica-Bold', fontSize=13.5, leading=18, alignment=TA_CENTER, spaceAfter=8
+    'CoverTitle', parent=base, fontName='Helvetica-Bold', fontSize=13, leading=17, alignment=TA_CENTER, spaceAfter=6
 )
 style_cover_sub = ParagraphStyle(
-    'CoverSub', parent=base, fontName='Helvetica-Bold', fontSize=10.5, leading=15, alignment=TA_CENTER, spaceAfter=6
+    'CoverSub', parent=base, fontName='Helvetica-Bold', fontSize=10, leading=14, alignment=TA_CENTER, spaceAfter=4
 )
 style_cover_body = ParagraphStyle(
-    'CoverBody', parent=base, fontName='Helvetica', fontSize=10, leading=14, alignment=TA_CENTER, spaceAfter=4
+    'CoverBody', parent=base, fontName='Helvetica', fontSize=9.5, leading=13.5, alignment=TA_CENTER, spaceAfter=3
 )
 
+style_front_heading = ParagraphStyle(
+    'FrontHeading', parent=base, fontName='Helvetica-Bold', fontSize=13, leading=17, alignment=TA_CENTER,
+    spaceBefore=14, spaceAfter=14, keepWithNext=True
+)
 style_h1 = ParagraphStyle(
     'ReportH1', parent=base, fontName='Helvetica-Bold', fontSize=13, leading=17, alignment=TA_CENTER,
     spaceBefore=16, spaceAfter=10, keepWithNext=True
@@ -130,10 +135,6 @@ style_td_center = ParagraphStyle(
     'ReportTDCenter', parent=base, fontName='Helvetica', fontSize=8, leading=10.5, alignment=TA_CENTER
 )
 
-style_toc = ParagraphStyle(
-    'ReportTOC', parent=base, fontName='Helvetica', fontSize=9, leading=13, alignment=TA_LEFT
-)
-
 b = []
 
 def esc(t):
@@ -145,7 +146,7 @@ def p(text, style=None, bold=False, italic=False, underline=False, align=None, p
         
     s_name = style
     if s_name == 'FrontHeading':
-        p_style = style_h1
+        p_style = style_front_heading
     elif align == 'center':
         p_style = style_body_center
     elif align == 'right':
@@ -263,109 +264,147 @@ def img_drawing(rId, cx, cy, doc_id, name, descr):
         b.append(RLImage(p_img, width=w_pt, height=h_pt, hAlign='CENTER'))
         b.append(Spacer(1, 4))
 
-def code_box(lines):
-    # Formatted code representation
-    for line in lines:
-        b.append(Paragraph(f"<font face='Courier' size=8>{esc(line)}</font>", style_body))
-
-def toc_entry(title, page, level=1):
-    dots = ". " * max(1, (36 - len(title)//2))
-    indent = "&nbsp;&nbsp;&nbsp;&nbsp;" * (level - 1)
-    b.append(Paragraph(f"{indent}<b>{esc(title)}</b> <font color='#64748B'>{dots}</font> <b>{esc(page)}</b>", style_toc))
-
-def lot_entry(title, page):
-    dots = ". " * max(1, (36 - len(title)//2))
-    b.append(Paragraph(f"<b>{esc(title)}</b> <font color='#64748B'>{dots}</font> <b>{esc(page)}</b>", style_toc))
-
-def lof_entry(title, page):
-    dots = ". " * max(1, (36 - len(title)//2))
-    b.append(Paragraph(f"<b>{esc(title)}</b> <font color='#64748B'>{dots}</font> <b>{esc(page)}</b>", style_toc))
+def make_dot_leader_table(items):
+    """
+    Constructs a two-column Table with mathematically aligned dot leaders and flush-right page numbers.
+    Column 1: 460 pt (Title + dots)
+    Column 2: 44 pt  (Page number, right-aligned)
+    """
+    available_w = 450.0
+    dot_w = stringWidth('. ', 'Helvetica', 8.5)
+    table_data = []
+    
+    for item in items:
+        if len(item) == 3:
+            title, page, level = item
+        else:
+            title, page = item
+            level = 1
+            
+        font_name = 'Helvetica-Bold' if (level == 1 and not ('.' in title[:3] and not title.startswith('10.'))) else 'Helvetica'
+        font_size = 8.5
+        leading = 11.5
+        indent_pts = (level - 1) * 14.0
+        
+        tw = stringWidth(title, font_name, font_size) + indent_pts
+        num_dots = max(2, int((available_w - tw) / dot_w))
+        dots_str = '. ' * num_dots
+        
+        indent_html = "&nbsp;&nbsp;&nbsp;&nbsp;" * (level - 1)
+        if font_name == 'Helvetica-Bold':
+            c1_html = f"{indent_html}<b>{esc(title)}</b> <font color='#64748B'>{dots_str}</font>"
+            c1_style = ParagraphStyle('TOCBold', parent=styles['Normal'], fontName='Helvetica-Bold', fontSize=font_size, leading=leading, alignment=TA_LEFT)
+            c2_style = ParagraphStyle('TOCPageBold', parent=styles['Normal'], fontName='Helvetica-Bold', fontSize=font_size, leading=leading, alignment=TA_RIGHT)
+        else:
+            c1_html = f"{indent_html}{esc(title)} <font color='#64748B'>{dots_str}</font>"
+            c1_style = ParagraphStyle('TOCNorm', parent=styles['Normal'], fontName='Helvetica', fontSize=font_size, leading=leading, alignment=TA_LEFT)
+            c2_style = ParagraphStyle('TOCPageNorm', parent=styles['Normal'], fontName='Helvetica', fontSize=font_size, leading=leading, alignment=TA_RIGHT)
+            
+        c1 = Paragraph(c1_html, c1_style)
+        c2 = Paragraph(esc(page), c2_style)
+        table_data.append([c1, c2])
+        
+    t = Table(table_data, colWidths=[460, 44])
+    t.setStyle(TableStyle([
+        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+        ('TOPPADDING', (0, 0), (-1, -1), 1.5),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 1.5),
+        ('LEFTPADDING', (0, 0), (-1, -1), 0),
+        ('RIGHTPADDING', (0, 0), (-1, -1), 0),
+    ]))
+    return t
 
 # =========================================================================
 # ASSEMBLE REPORT CONTENT
 # =========================================================================
 print("Assembling ReportLab flowables...")
 
-# COVER PAGE
-b.append(Spacer(1, 40))
+# COVER PAGE (Exactly 1 Page)
+b.append(Spacer(1, 24))
 b.append(Paragraph("<b>A PROJECT REPORT</b>", style_cover_title))
-b.append(Spacer(1, 10))
+b.append(Spacer(1, 8))
 b.append(Paragraph("<b>PNEUMONIA DETECTION FROM CHEST X-RAY IMAGES USING DEEP LEARNING</b>", style_cover_title))
-b.append(Spacer(1, 16))
+b.append(Spacer(1, 14))
 b.append(Paragraph("<b>BY</b>", style_cover_sub))
-b.append(Spacer(1, 10))
+b.append(Spacer(1, 8))
 b.append(Paragraph("<b>TEAM NO. 25</b>", style_cover_sub))
-b.append(Spacer(1, 12))
+b.append(Spacer(1, 10))
 b.append(Paragraph("AMAN RAJ (E23CSEU0928)", style_cover_body))
 b.append(Paragraph("RAAGHAV SHARMA (E23CSEU0914)", style_cover_body))
-b.append(Spacer(1, 40))
+b.append(Spacer(1, 30))
 
 # Bennett University Logo (Centered, Minimized, No caption)
 logo_path = os.path.join(FIGURES_DIR, "bu_logo.png")
 if not os.path.exists(logo_path):
     logo_path = os.path.join(BRAIN_DIR, "bu_logo.png")
 if os.path.exists(logo_path):
-    b.append(RLImage(logo_path, width=200, height=68, hAlign='CENTER'))
+    b.append(RLImage(logo_path, width=170, height=57.8, hAlign='CENTER'))
     
-b.append(Spacer(1, 50))
+b.append(Spacer(1, 36))
 b.append(Paragraph("<b>SUBMITTED TO</b>", style_cover_sub))
-b.append(Spacer(1, 10))
+b.append(Spacer(1, 8))
 b.append(Paragraph("SCHOOL OF COMPUTER SCIENCE ENGINEERING AND TECHNOLOGY, BENNETT UNIVERSITY", style_cover_body))
 b.append(Paragraph("GREATER NOIDA, 201310, UTTAR PRADESH, INDIA", style_cover_body))
-b.append(Spacer(1, 30))
+b.append(Spacer(1, 20))
 b.append(Paragraph("NOVEMBER 2026", style_cover_body))
 b.append(PageBreak())
 
-# DECLARATION (Own Page, ii)
-b.append(Paragraph("<b><u>DECLARATION</u></b>", style_h1))
-b.append(Spacer(1, 14))
-b.append(Paragraph(
-    "We hereby declare that the work which is being presented in the report entitled “Pneumonia Detection from Chest X-ray Images Using Deep Learning”, "
-    "is an authentic record of our own work carried out during the period from August 2026 to November 2026 at the School of Computer Science Engineering and Technology, "
-    "Bennett University, Greater Noida.", style_body_first_line
-))
-b.append(Paragraph(
-    "The matters and the results presented in this report have not been submitted by us for the award of any other degree elsewhere.",
-    style_body_first_line
-))
-b.append(Spacer(1, 60))
-b.append(Paragraph("Signature of Candidate", style_body_right))
-b.append(Spacer(1, 20))
-b.append(Paragraph("<b>Aman Raj</b>", style_body_right))
-b.append(Paragraph("(Enroll. No. E23CSEU0928)", style_body_right))
-b.append(Spacer(1, 15))
-b.append(Paragraph("<b>Raaghav Sharma</b>", style_body_right))
-b.append(Paragraph("(Enroll. No. E23CSEU0914)", style_body_right))
+# DECLARATION (Own Page, ii, Centered Bold, Not Underlined - KeepTogether to prevent split)
+decl_flowables = [
+    Paragraph("<b>DECLARATION</b>", style_front_heading),
+    Spacer(1, 14),
+    Paragraph(
+        "We hereby declare that the work which is being presented in the report entitled “Pneumonia Detection from Chest X-ray Images Using Deep Learning”, "
+        "is an authentic record of our own work carried out during the period from August 2026 to November 2026 at the School of Computer Science Engineering and Technology, "
+        "Bennett University, Greater Noida.", style_body_first_line
+    ),
+    Paragraph(
+        "The matters and the results presented in this report have not been submitted by us for the award of any other degree elsewhere.",
+        style_body_first_line
+    ),
+    Spacer(1, 45),
+    Paragraph("Signature of Candidate", style_body_right),
+    Spacer(1, 14),
+    Paragraph("<b>Aman Raj</b>", style_body_right),
+    Paragraph("(Enroll. No. E23CSEU0928)", style_body_right),
+    Spacer(1, 12),
+    Paragraph("<b>Raaghav Sharma</b>", style_body_right),
+    Paragraph("(Enroll. No. E23CSEU0914)", style_body_right),
+]
+b.append(KeepTogether(decl_flowables))
 b.append(PageBreak())
 
-# ACKNOWLEDGEMENT (Own Page, iii)
-b.append(Paragraph("<b><u>ACKNOWLEDGEMENT</u></b>", style_h1))
-b.append(Spacer(1, 14))
-b.append(Paragraph(
-    "We would like to take this opportunity to express our deepest gratitude to our mentor, Sarthak Mishra, "
-    "for guiding, supporting and helping us in every possible way. His critical feedback on deep learning architectures, Explainable AI principles, "
-    "and clinical diagnostic rigor has been fundamental to the successful execution of our research and implementation. "
-    "We would also like to express our deepest gratitude to the Vice Chancellor, Dr. Abhay Bansal (Dean, SCSET), the Head of Department, faculty members and friends "
-    "who helped us in the successful completion of this capstone project.", style_body_first_line
-))
-b.append(Spacer(1, 60))
-b.append(Paragraph("Signature of Candidate", style_body_right))
-b.append(Spacer(1, 20))
-b.append(Paragraph("<b>Aman Raj</b>", style_body_right))
-b.append(Paragraph("(Enroll. No. E23CSEU0928)", style_body_right))
-b.append(Spacer(1, 15))
-b.append(Paragraph("<b>Raaghav Sharma</b>", style_body_right))
-b.append(Paragraph("(Enroll. No. E23CSEU0914)", style_body_right))
+# ACKNOWLEDGEMENT (Own Page, iii, Centered Bold, Not Underlined - KeepTogether to prevent split)
+ack_flowables = [
+    Paragraph("<b>ACKNOWLEDGEMENT</b>", style_front_heading),
+    Spacer(1, 14),
+    Paragraph(
+        "We would like to take this opportunity to express our deepest gratitude to our mentor, Sarthak Mishra, "
+        "for guiding, supporting and helping us in every possible way. His critical feedback on deep learning architectures, Explainable AI principles, "
+        "and clinical diagnostic rigor has been fundamental to the successful execution of our research and implementation. "
+        "We would also like to express our deepest gratitude to the Vice Chancellor, Dr. Abhay Bansal (Dean, SCSET), the Head of Department, faculty members and friends "
+        "who helped us in the successful completion of this capstone project.", style_body_first_line
+    ),
+    Spacer(1, 45),
+    Paragraph("Signature of Candidate", style_body_right),
+    Spacer(1, 14),
+    Paragraph("<b>Aman Raj</b>", style_body_right),
+    Paragraph("(Enroll. No. E23CSEU0928)", style_body_right),
+    Spacer(1, 12),
+    Paragraph("<b>Raaghav Sharma</b>", style_body_right),
+    Paragraph("(Enroll. No. E23CSEU0914)", style_body_right),
+]
+b.append(KeepTogether(ack_flowables))
 b.append(PageBreak())
 
-# TABLE OF CONTENTS (Own Page, iv)
-b.append(Paragraph("<b><u>TABLE OF CONTENTS</u></b>", style_h1))
-b.append(Spacer(1, 10))
+# TABLE OF CONTENTS (Own Page, iv, Centered Bold, Not Underlined, Aligned Page Numbers)
+b.append(Paragraph("<b>TABLE OF CONTENTS</b>", style_front_heading))
+b.append(Spacer(1, 6))
 toc_items = [
-    ("LIST OF TABLES", "v", 1),
-    ("LIST OF FIGURES", "vi", 1),
-    ("LIST OF ABBREVIATIONS", "vii", 1),
-    ("ABSTRACT", "viii", 1),
+    ("LIST OF TABLES", "vi", 1),
+    ("LIST OF FIGURES", "vii", 1),
+    ("LIST OF ABBREVIATIONS", "viii", 1),
+    ("ABSTRACT", "ix", 1),
     ("1. INTRODUCTION", "1", 1),
     ("1.1. Problem Statement", "1", 2),
     ("2. BACKGROUND RESEARCH", "3", 1),
@@ -425,13 +464,12 @@ toc_items = [
     ("14.3. Remaining Work", "43", 2),
     ("REFERENCES", "44", 1)
 ]
-for item_title, item_page, item_level in toc_items:
-    toc_entry(item_title, item_page, level=item_level)
+b.append(make_dot_leader_table(toc_items))
 b.append(PageBreak())
 
-# LIST OF TABLES (Own Page, v)
+# LIST OF TABLES (Own Page, vi, Centered Bold & Underlined)
 b.append(Paragraph("<b><u>LIST OF TABLES</u></b>", style_h1))
-b.append(Spacer(1, 10))
+b.append(Spacer(1, 8))
 lot_items = [
     ("Table 1: Goals and Objectives", "4"),
     ("Table 2: Identified Problems", "5"),
@@ -458,35 +496,33 @@ lot_items = [
     ("Table 23: Demonstration Scenarios", "40"),
     ("Table 24: Test Results Summary", "41")
 ]
-for t_title, t_page in lot_items:
-    lot_entry(t_title, t_page)
+b.append(make_dot_leader_table(lot_items))
 b.append(PageBreak())
 
-# LIST OF FIGURES (Own Page, vi)
+# LIST OF FIGURES (Own Page, vii, Centered Bold & Underlined, Explicit Figure Numbers)
 b.append(Paragraph("<b><u>LIST OF FIGURES</u></b>", style_h1))
-b.append(Spacer(1, 10))
+b.append(Spacer(1, 8))
 lof_items = [
     ("Figure 1: Root Cause Analysis: Comparative Radiographic Profiles across CXRs", "6"),
-    ("Figure 2: Proposed Methodology: Multi-Stage Diagnostic & Explainability Pipeline", "11"),
+    ("Figure 2: Proposed Methodology: Multi-Stage Diagnostic Pipeline", "11"),
     ("Figure 3: Project Timeline (Gantt Chart): 12-Week Agile Iteration Schedule", "14"),
-    ("Figure 4: System Architecture Diagram: Multi-Tier Screening Framework", "22"),
-    ("Figure 5: Use Case Diagram: Actor Interactions across Radiologist and Physician", "23"),
-    ("Figure 6: System Class Diagram: Object-Oriented Architecture of System", "24"),
+    ("Figure 4: Architecture Diagram: Multi-Tier Screening Framework", "22"),
+    ("Figure 5: Use Case Diagram: Actor Interactions across Radiologists and Physicians", "23"),
+    ("Figure 6: System Class Diagram: Object-Oriented Architecture", "24"),
     ("Figure 7: Main System Activity Workflow: Sequential Data Processing", "25"),
-    ("Figure 8: Sequence Diagram: Diagnostic Inference & PDF Assembly Flow", "26"),
+    ("Figure 8: Sequence Diagram: Diagnostic Inference and PDF Export Flow", "26"),
     ("Figure 9: System Data Architecture: In-Memory Dataflow Pipeline", "27"),
-    ("Figure 10: User Interface Mockup: Diagnostic Badge & Grad-CAM Localization", "29"),
-    ("Figure 11: User Interface Mockup: Left Sidebar Tuning and Benchmark Metrics", "29"),
-    ("Figure 12: Module 1 Output: Patient Treatment & Care Protocol Tab Interface", "39"),
-    ("Figure 13: Module 2 Output: Interactive CURB-65 Severity Calculator", "40")
+    ("Figure 10: UI – Saliency Heatmap and Grad-CAM Localization", "29"),
+    ("Figure 11: UI – Sidebar Diagnostic Settings and Benchmark Metrics", "29"),
+    ("Figure 12: Module 1: Patient Treatment Protocol – Output", "39"),
+    ("Figure 13: Module 2: CURB-65 Severity Calculator – Output", "40")
 ]
-for f_title, f_page in lof_items:
-    lof_entry(f_title, f_page)
+b.append(make_dot_leader_table(lof_items))
 b.append(PageBreak())
 
-# LIST OF ABBREVIATIONS (Own Page, vii)
+# LIST OF ABBREVIATIONS (Own Page, viii, Centered Bold & Underlined)
 b.append(Paragraph("<b><u>LIST OF ABBREVIATIONS</u></b>", style_h1))
-b.append(Spacer(1, 10))
+b.append(Spacer(1, 8))
 abbr_headers = ["Abbreviation", "Explanation of the Abbreviation"]
 abbr_rows = [
     ["AI", "Artificial Intelligence"],
@@ -520,34 +556,40 @@ abbr_rows = [
 tbl(abbr_headers, abbr_rows, [2400, 6960])
 b.append(PageBreak())
 
-# ABSTRACT (Own Page, viii)
+# ABSTRACT (Own Page, ix, Centered Bold & Underlined, Concise ~150-250 Words)
 b.append(Paragraph("<b><u>ABSTRACT</u></b>", style_h1))
 b.append(Spacer(1, 14))
 b.append(Paragraph(
-    "Pneumonia remains a leading cause of global infectious mortality, yet rapid radiological triage is frequently impeded by radiologist shortages, "
-    "diagnostic fatigue, and overlapping anatomical densities on chest radiographs. To address these limitations, we present an interpretable computer-aided "
-    "diagnostic system combining dual deep learning architectures with bedside decision support. The classification pipeline integrates a fine-tuned "
-    "DenseNet121 backbone and a custom convolutional neural network, coupled with mathematical Gradient-weighted Class Activation Mapping (Grad-CAM) "
-    "and thoracic radiomic opacity analysis to localize consolidations while suppressing cardiac false positives. Evaluated on a benchmark cohort of "
-    "5,863 pediatric and adult radiographs, the system achieves 93.8% diagnostic accuracy, 96.5% sensitivity, and an ROC-AUC of 0.978 with sub-second "
-    "inference latency. To bridge algorithmic predictions to clinical practice, an interactive web interface provides etiology-specific treatment "
-    "protocols, an automated CURB-65 severity triage calculator, and official PDF report generation. This framework delivers a transparent, "
-    "high-sensitivity diagnostic assistant for acute emergency triage and resource-constrained healthcare environments.",
+    "Pneumonia remains a leading cause of global pediatric infectious mortality, where clinical triage is frequently hindered by specialist shortages, "
+    "diagnostic fatigue, and overlapping anatomical shadows on chest radiographs. To address these limitations, we developed an explainable computer-aided "
+    "diagnostic system combining dual deep learning architectures—a fine-tuned DenseNet121 backbone and a custom convolutional neural network—with mathematical "
+    "Gradient-weighted Class Activation Mapping (Grad-CAM) and thoracic radiomic opacity indexing. Evaluated on a benchmark cohort of 5,863 pediatric chest radiographs, "
+    "the proposed DenseNet121 model achieves 93.8% test accuracy, 96.5% sensitivity, and an ROC-AUC of 0.978 with sub-second inference latency. "
+    "To bridge machine learning predictions to bedside practice, an interactive clinical dashboard delivers targeted bacterial versus viral treatment protocols, "
+    "an automated CURB-65 severity triage calculator, and hospital-ready PDF report generation. This framework provides an interpretable, high-sensitivity diagnostic assistant "
+    "for emergency triage and resource-constrained clinics.",
     style_body_first_line
 ))
-b.append(Spacer(1, 12))
+b.append(Spacer(1, 14))
 b.append(Paragraph("<b>Keywords: Pneumonia Detection, Deep Learning, DenseNet121, Explainable AI, Grad-CAM, CURB-65 Severity Triage.</b>", style_body))
 b.append(PageBreak())
 
 # =========================================================================
 # BODY CHAPTERS 1 TO 14 (Adapted from build_full_document_content.py)
 # =========================================================================
-# Read and execute lines from build_full_document_content.py
 with open(os.path.join(BASE_DIR, "scripts/build_full_document_content.py"), "r", encoding="utf-8") as f_code:
     lines = f_code.readlines()
 
-# Lines 356 to 1316 contain the calls appending to b
-body_script = "".join(lines[356:1316])
+# Execute body building calls dynamically
+start_idx = 0
+end_idx = len(lines)
+for idx, line in enumerate(lines):
+    if "# CHAPTER 1: INTRODUCTION" in line:
+        start_idx = idx
+    if "b.append(p(ref, space_after=100))" in line:
+        end_idx = idx + 1
+
+body_script = "".join(lines[start_idx:end_idx])
 exec(body_script)
 
 # Filter story to keep only valid flowables

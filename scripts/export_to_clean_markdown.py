@@ -12,7 +12,15 @@ content_script = os.path.join(base_dir, "scripts/build_full_document_content.py"
 with open(content_script, "r", encoding="utf-8") as f:
     lines = f.readlines()
 
-body_code = "".join(lines[87:1327])
+start_idx = 0
+end_idx = len(lines)
+for idx, line in enumerate(lines):
+    if "# COVER PAGE" in line:
+        start_idx = idx
+    if "full_body_xml =" in line:
+        end_idx = idx
+
+body_code = "".join(lines[start_idx:end_idx])
 
 header_code = '''
 b = []
@@ -33,7 +41,7 @@ def p(text, style=None, bold=False, italic=False, underline=False, align=None, p
         prefix += "<u>"
         suffix = "</u>" + suffix
     content = f"{prefix}{text}{suffix}"
-    if align == "center" or style in ["FrontHeading", "Heading1", "Heading2", "Heading3"]:
+    if align == "center" or style in ["FrontHeading", "Heading1", "Heading2"]:
         return "<div align=\\"center\\">\\n\\n" + content + "\\n\\n</div>\\n\\n"
     elif align == "right":
         return "<div align=\\"right\\">\\n\\n" + content + "\\n\\n</div>\\n\\n"
@@ -41,8 +49,12 @@ def p(text, style=None, bold=False, italic=False, underline=False, align=None, p
 
 def h(level, text, page_break=False):
     style = f"Heading{level}" if isinstance(level, int) else level
-    hashes = "#" * (level if isinstance(level, int) else 2)
-    return "<div align=\\"center\\">\\n\\n" + hashes + f" <u>{text}</u>\\n\\n</div>\\n\\n"
+    if level == 1:
+        return f"<div align=\\"center\\">\\n\\n# <u>{text}</u>\\n\\n</div>\\n\\n"
+    elif level == 2:
+        return f"<div align=\\"center\\">\\n\\n## <u>{text}</u>\\n\\n</div>\\n\\n"
+    else:
+        return f"<div align=\\"center\\">\\n\\n### **{text}**\\n\\n</div>\\n\\n"
 
 def bullet(text):
     return f"- {text}\\n"
@@ -83,20 +95,21 @@ def code_box(lines):
     return "```\\n" + "\\n".join(lines) + "\\n```\\n\\n"
 
 def toc_entry(title, page, level=1):
-    dots = ". " * max(1, (36 - len(title)//2))
+    dots = ". " * max(2, (38 - len(title)//2))
     indent = "&nbsp;&nbsp;&nbsp;&nbsp;" * (level - 1)
-    return f"{indent}**{title}** {dots} **{page}**  \\n"
+    return f"{indent}**{title}** <font color='#64748B'>{dots}</font> **{page}**  \\n"
 
 def lot_entry(title, page):
-    dots = ". " * max(1, (36 - len(title)//2))
-    return f"**{title}** {dots} **{page}**  \\n"
+    dots = ". " * max(2, (38 - len(title)//2))
+    return f"**{title}** <font color='#64748B'>{dots}</font> **{page}**  \\n"
 
 def lof_entry(title, page):
-    dots = ". " * max(1, (36 - len(title)//2))
-    return f"**{title}** {dots} **{page}**  \\n"
+    dots = ". " * max(2, (38 - len(title)//2))
+    return f"**{title}** <font color='#64748B'>{dots}</font> **{page}**  \\n"
 '''
 
 footer_code = '''
+import os
 final_md = []
 for item in b:
     if not isinstance(item, str):
@@ -104,7 +117,7 @@ for item in b:
     if item.startswith('<w:sectPr') or '<w:sectPr' in item:
         final_md.append('\\n---\\n\\n')
     elif '<wp:docPr id="1"' in item or 'Picture 1' in item:
-        final_md.append('<div align="center">\\n\\n<img src="/Users/amanraj/.gemini/antigravity/brain/c7773587-cad5-475f-af54-5ca460ac2fca/bu_logo.png" width="240" alt="Bennett University Logo"/>\\n\\n</div>\\n\\n')
+        final_md.append('<div align="center">\\n\\n<img src="/Users/amanraj/.gemini/antigravity/brain/c7773587-cad5-475f-af54-5ca460ac2fca/bu_logo.png" width="180" alt=""/>\\n\\n</div>\\n\\n')
     elif item.startswith('<w:'):
         continue
     else:
