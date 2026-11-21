@@ -19,8 +19,8 @@ if os.path.exists(TEMP_DIR):
     shutil.rmtree(TEMP_DIR)
 os.makedirs(TEMP_DIR, exist_ok=True)
 
-# Extract from existing report docx (contains media & relationships) or template
-base_docx = OUTPUT_DOCX if os.path.exists(OUTPUT_DOCX) else TEMPLATE_DOCX
+# Extract always from pristine TEMPLATE_DOCX to avoid inheriting any XML corruption
+base_docx = TEMPLATE_DOCX
 print(f"Extracting base package from: {base_docx}")
 with zipfile.ZipFile(base_docx, 'r') as zin:
     zin.extractall(TEMP_DIR)
@@ -31,6 +31,12 @@ os.makedirs(media_dir, exist_ok=True)
 rels_path = os.path.join(TEMP_DIR, 'word/_rels/document.xml.rels')
 
 image_map = {
+    'rId7': ('bu_logo.png', 'image1.png'),
+    'rId20': ('fig1_cxr_etiologies.png', 'image2.png'),
+    'rId21': ('fig10_tab1_gradcam.png', 'image3.png'),
+    'rId22': ('fig10_sidebar_settings.png', 'image4.png'),
+    'rId23': ('fig11_tab2_treatment.png', 'image5.png'),
+    'rId24': ('fig12_tab3_curb65.png', 'image6.png'),
     'rId30': ('fig2_methodology.png', 'image30.png'),
     'rId31': ('fig3_gantt_chart.png', 'image31.png'),
     'rId32': ('fig4_architecture.png', 'image32.png'),
@@ -46,22 +52,37 @@ for rid, (src_name, dst_name) in image_map.items():
     if os.path.exists(src_p):
         shutil.copyfile(src_p, os.path.join(media_dir, dst_name))
 
-if os.path.exists(rels_path):
-    import xml.etree.ElementTree as ET
-    tree = ET.parse(rels_path)
-    root = tree.getroot()
-    existing_ids = {r.attrib.get('Id') for r in root}
-    ns = 'http://schemas.openxmlformats.org/package/2006/relationships'
-    img_type = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/image'
-    for rid, (src_name, dst_name) in image_map.items():
-        if rid not in existing_ids:
-            ET.SubElement(root, f'{{{ns}}}Relationship', {
-                'Id': rid,
-                'Type': img_type,
-                'Target': f'media/{dst_name}'
-            })
-    tree.write(rels_path, xml_declaration=True, encoding='UTF-8')
-    print("Updated document.xml.rels with diagram image relationships.")
+# Write clean document.xml.rels without ns0: namespace prefixes (Word strict OPC compliance)
+rels_xml = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+  <Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml"/>
+  <Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/webSettings" Target="webSettings.xml"/>
+  <Relationship Id="rId5" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footnotes" Target="footnotes.xml"/>
+  <Relationship Id="rId6" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/endnotes" Target="endnotes.xml"/>
+  <Relationship Id="rId7" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image1.png"/>
+  <Relationship Id="rId8" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/>
+  <Relationship Id="rId9" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer2.xml"/>
+  <Relationship Id="rId10" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/fontTable" Target="fontTable.xml"/>
+  <Relationship Id="rId11" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme" Target="theme/theme1.xml"/>
+  <Relationship Id="rId20" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image2.png"/>
+  <Relationship Id="rId21" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image3.png"/>
+  <Relationship Id="rId22" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image4.png"/>
+  <Relationship Id="rId23" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image5.png"/>
+  <Relationship Id="rId24" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image6.png"/>
+  <Relationship Id="rId30" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image30.png"/>
+  <Relationship Id="rId31" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image31.png"/>
+  <Relationship Id="rId32" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image32.png"/>
+  <Relationship Id="rId33" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image33.png"/>
+  <Relationship Id="rId34" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image34.png"/>
+  <Relationship Id="rId35" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image35.png"/>
+  <Relationship Id="rId36" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image36.png"/>
+  <Relationship Id="rId37" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image37.png"/>
+</Relationships>"""
+with open(rels_path, 'w', encoding='utf-8') as f:
+    f.write(rels_xml.strip())
+print("Updated document.xml.rels with clean, standardized OpenXML relationships.")
 
 print("Building report XML elements...")
 b = []
