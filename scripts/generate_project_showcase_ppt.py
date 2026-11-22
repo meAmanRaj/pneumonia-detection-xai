@@ -284,7 +284,7 @@ s = new_slide()
 slide_header(s, "Key Results", "How Well Does It Work?")
 footer(s)
 
-add_text(s, 0.9, 1.3, 11.5, 0.4, "Tested on 5,863 real pediatric chest X-rays from the Kermany medical dataset:", size=14, color=GRAY)
+add_text(s, 0.9, 1.3, 11.5, 0.4, "Tested on 5,856 real pediatric chest X-rays from the Kermany medical dataset:", size=14, color=GRAY)
 
 add_big_number(s, 0.9,  1.9, 2.85, 1.35, "96.5%", "Sensitivity (Recall)", RED)
 add_big_number(s, 3.95, 1.9, 2.85, 1.35, "93.8%", "Overall Accuracy", BLUE)
@@ -373,7 +373,7 @@ add_text(s, 1.15, 1.5, 5.2, 0.4, "DenseNet121 — Dense Connectivity", size=16, 
 add_bullet_points(s, 1.15, 2.1, 5.2, 4.5, [
     "Every layer connects to EVERY other layer\n  → Nothing gets lost during processing",
     "Pre-trained on 1.2 million images (ImageNet)\n  → Already knows edges, textures, shapes",
-    "We fine-tuned it on 5,863 chest X-rays\n  → Specialized it for pneumonia detection",
+    "We fine-tuned it on 5,856 chest X-rays\n  → Specialized it for pneumonia detection",
     "Only 8 million parameters\n  → Fast enough for real-time hospital use",
     "Result: 93.8% accuracy, 96.5% sensitivity\n  → Best among all models we tested"
 ], size=12, color=GRAY, spacing=14)
@@ -495,9 +495,9 @@ s = new_slide()
 slide_header(s, "Dataset", "What Data Did We Use?")
 footer(s)
 
-add_text(s, 0.9, 1.3, 11.5, 0.4, "Kermany et al. benchmark dataset — 5,863 real pediatric chest X-rays (children aged 1–5 years)", size=14, color=GRAY)
+add_text(s, 0.9, 1.3, 11.5, 0.4, "Kermany et al. benchmark dataset — 5,856 real pediatric chest X-rays (children aged 1–5 years)", size=14, color=GRAY)
 
-add_big_number(s, 0.9,  1.9, 2.85, 1.35, "5,863", "Total X-ray Images", BLUE)
+add_big_number(s, 0.9,  1.9, 2.85, 1.35, "5,856", "Total X-ray Images", BLUE)
 add_big_number(s, 3.95, 1.9, 2.85, 1.35, "1,583", "Normal (Healthy)", TEAL)
 add_big_number(s, 7.0,  1.9, 2.85, 1.35, "2,780", "Bacterial Pneumonia", RED)
 add_big_number(s, 10.05,1.9, 2.85, 1.35, "1,493", "Viral Pneumonia", AMBER)

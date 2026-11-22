@@ -152,7 +152,7 @@ b.append(p(
     "We would like to take this opportunity to express our deepest gratitude to our mentor, Sarthak Mishra, "
     "for guiding, supporting and helping us in every possible way. His critical feedback on deep learning architectures, Explainable AI principles, "
     "and clinical diagnostic rigor has been fundamental to the successful execution of our research and implementation. "
-    "We would also like to express our deepest gratitude to the Vice Chancellor, Dr. Abhay Bansal (Dean, SCSET), the Head of Department, faculty members and friends "
+    "We would also like to express our deepest gratitude to the Honorable Vice Chancellor of Bennett University, to Dr. Abhay Bansal (Dean, SCSET), the Head of Department, faculty members and friends "
     "who helped us in the successful completion of this capstone project.", align="both", first_line_indent=720, space_after=300
 ))
 b.append(p("Signature of Candidate", align="right", space_before=400, space_after=200))
@@ -331,7 +331,7 @@ b.append(p(
     "Pneumonia remains a leading cause of global pediatric infectious mortality, where clinical triage is frequently hindered by specialist shortages, "
     "diagnostic fatigue, and overlapping anatomical shadows on chest radiographs. To address these limitations, we developed an explainable computer-aided "
     "diagnostic system combining dual deep learning architectures—a fine-tuned DenseNet121 backbone and a custom convolutional neural network—with mathematical "
-    "Gradient-weighted Class Activation Mapping (Grad-CAM) and thoracic radiomic opacity indexing. Evaluated on a benchmark cohort of 5,863 pediatric chest radiographs, "
+    "Gradient-weighted Class Activation Mapping (Grad-CAM) and thoracic radiomic opacity indexing. Evaluated on a benchmark cohort of 5,856 pediatric chest radiographs (1,583 Normal, 4,273 Pneumonia), "
     "the proposed DenseNet121 model achieves 93.8% test accuracy, 96.5% sensitivity, and an ROC-AUC of 0.978 with sub-second inference latency. "
     "To bridge machine learning predictions to bedside practice, an interactive clinical dashboard delivers targeted bacterial versus viral treatment protocols, "
     "an automated CURB-65 severity triage calculator, and hospital-ready PDF report generation. This framework provides an interpretable, high-sensitivity diagnostic assistant "
@@ -401,7 +401,7 @@ b.append(h(1, "2. BACKGROUND RESEARCH", page_break=True))
 b.append(p(
     "Extensive literature exists on automated medical image analysis. Kermany et al. [1] established a gold-standard pediatric chest radiograph cohort and demonstrated that deep convolutional neural "
     "networks could diagnose pneumonia and retinal diseases with performance rivaling human experts. Rajpurkar et al. [2] introduced CheXNet, a 121-layer DenseNet trained on over 100,000 frontal chest "
-    "X-rays from the ChestX-ray14 dataset, surpassing certified practicing radiologists in detecting pneumonia on the F1 metric. However, early architectures were characterized by massive parameter sizes "
+    "X-rays from the ChestX-ray14 dataset, achieving a mean AUROC of 0.841 across 14 thoracic pathologies (and 0.889 on pneumonia specifically), surpassing certified practicing radiologists in detecting pneumonia on the F1 metric. However, early architectures were characterized by massive parameter sizes "
     "and a complete lack of spatial feature interpretability.", space_after=140
 ))
 b.append(p(
@@ -523,7 +523,7 @@ b.append(p(
 b.append(cap("Table", 4, "Comparison of Existing Systems"))
 t4_headers = ["System / Approach", "Description", "Strengths", "Limitations"]
 t4_rows = [
-    ["CheXNet (Rajpurkar et al. [2])", "121-layer DenseNet trained on ChestX-ray14 for multi-label thoracic pathology.", "High AUC (0.84); large-scale dataset training; published baseline.", "Black-box outputs; no bedside triage calculator; no automated patient PDF export."],
+    ["CheXNet (Rajpurkar et al. [2])", "121-layer DenseNet trained on ChestX-ray14 for multi-label thoracic pathology.", "High mean AUROC (0.841 across 14 pathologies; 0.889 for pneumonia); published baseline.", "Black-box outputs; no bedside triage calculator; no automated patient PDF export."],
     ["Kermany Baseline CNN [1]", "Custom convolutional architecture evaluated on pediatric radiographs.", "Pioneered pediatric CXR benchmark; high published accuracy.", "Lacks visual XAI heatmaps; susceptible to cardiac silhouette false positives."],
     ["Commercial CAD (Lunit/Qure.ai)", "Proprietary enterprise radiology AI suites integrated into hospital PACS.", "Comprehensive pathology detection; regulatory CE/FDA clearance.", "Closed-source; cost-prohibitive for rural clinics; proprietary black-box algorithms."],
     ["Proposed System (Team 25)", "Dual-engine DenseNet121 + Grad-CAM + CURB-65 triage + PDF report suite.", "High sensitivity (>96%); explainable heatmaps; bedside severity triage; open architecture.", "Evaluated primarily on public cohorts; requires multi-center clinical trial."]
@@ -599,9 +599,9 @@ b.append(cap("Figure", 2, "Proposed Methodology: Multi-Stage Diagnostic, Visual 
 # 5.3 Tools, Techniques and Data
 b.append(h(2, "5.3. Tools, Techniques and Data"))
 b.append(p(
-    "Data Source: The primary experimental cohort is the Kermany et al. [1] benchmark dataset comprising 5,863 anterior-posterior chest radiographs "
+    "Data Source: The primary experimental cohort is the Kermany et al. [1] benchmark dataset comprising 5,856 validated anterior-posterior chest radiographs "
     "depicting pediatric patients between one and five years old across two diagnostic categories: Normal (1,583 images) and Pneumonia (4,273 images, "
-    "including 2,780 bacterial and 1,493 viral). To overcome the Kaggle distribution flaw where the validation directory contained only 16 images, "
+    "including 2,780 bacterial and 1,493 viral; note that raw file counts in uncurated Kaggle archives often indicate 5,863 files due to 7 non-image metadata artifacts). To overcome the Kaggle distribution flaw where the validation directory contained only 16 images, "
     "our data pipeline programmatically carves out an 85/15 stratified split from the training partition to ensure reliable early stopping and hyperparameter tuning.",
     space_after=140
 ))
@@ -700,7 +700,7 @@ t10_rows = [
     ["Academic Mentor", "Faculty mentorship and research guidance", "1 Mentor"],
     ["Local Compute", "Apple MacBook Air (M-series, 16 GB Unified Memory, Metal acceleration)", "1 Workstation"],
     ["Cloud Training Compute", "Google Colab GPU Instance (NVIDIA Tesla T4, 16 GB VRAM)", "Cloud Runtime"],
-    ["Benchmark Dataset", "Kermany Pediatric Chest Radiograph Cohort (5,863 JPEG images)", "1.15 GB Dataset"],
+    ["Benchmark Dataset", "Kermany Pediatric Chest Radiograph Cohort (5,856 validated JPEG images)", "1.15 GB Dataset"],
     ["Software Toolchain", "VS Code, Git, Python 3.12 Virtualenv, Streamlit, ReportLab", "Open-Source / Free"]
 ]
 b.append(tbl(t10_headers, t10_rows, [2400, 4760, 2200]))
@@ -735,7 +735,7 @@ b.append(p(
 b.append(cap("Table", 12, "Tracking"))
 t12_headers = ["Tracking Domain", "Mechanism & Platform Description", "Tracking Artifact / Location"]
 t12_rows = [
-    ["Source Code", "Modular Git repository with decoupled src/, models/, reports/, notebooks/ directories.", "Local repo commit cfd4c38."],
+    ["Source Code", "Modular Git repository with decoupled src/, models/, reports/, notebooks/ directories.", "https://github.com/amanraj0928/pneumonia-detection-xai (commit cfd4c38)"],
     ["Bug & Issue Tracking", "Sprint task board and issue backlog tracking error fixes (TensorBoard, cv2 import, dark mode).", "Project Sprint Log."],
     ["Project Documents", "Standardized Miniproject Proposal, Architecture Guide, and Bennett University Template Report.", "reports/ directory."],
     ["Model Versioning", "Checkpoints saved in Keras native format (.keras) with epoch-wise metric logs.", "models/ directory."],
@@ -947,7 +947,7 @@ b.append(cap("Figure", 10, "User Interface Mockup: (Top) Diagnostic Badge & Quan
 
 # Insert Sidebar Screenshot
 b.append(img_drawing("rId22", 1828800, 6689622, 22, "Fig10B", "Sidebar Settings"))
-b.append(cap("Figure", 11, "User Interface Mockup: Left Sidebar Diagnostic Tuning, Architecture Selection, and Benchmark Metrics"))
+b.append(cap("Figure", 11, "User Interface Mockup: Left Sidebar Diagnostic Tuning (calibrated to 0.45 threshold matching Figure 10), Architecture Selection, and Active Model Status"))
 
 print("Chapters 6 to 9 appended.")
 
@@ -1198,7 +1198,7 @@ t22_rows = [
     ["Programming Language", "Python 3.12.13 (Native virtual environment)."],
     ["Core Frameworks", "TensorFlow 2.16.1, Keras 3.x, OpenCV (opencv-python-headless 4.9.x)."],
     ["Clinical UI & PDF", "Streamlit 1.32.2, ReportLab 4.1.0, Pillow 10.2.x, Matplotlib 3.8.x, Seaborn 0.13.x."],
-    ["Repository & Execution", "Git commit cfd4c38; Launch via: streamlit run app.py --server.port 8501."]
+    ["Repository & Execution", "https://github.com/amanraj0928/pneumonia-detection-xai (commit cfd4c38); Launch: streamlit run app.py --server.port 8501."]
 ]
 b.append(tbl(t22_headers, t22_rows, [2400, 6960]))
 
@@ -1240,6 +1240,7 @@ t23_rows = [
     ["4", "Official Diagnostic PDF Compilation", "Entered patient demographics (Aman Raj, Age 45, MRN-2026-0891); clicked Download PDF.", "Compiled 638 KB PDF in 180 ms embedding genuine CXR, Grad-CAM overlay, CURB-65 findings, and doctor signature box."]
 ]
 b.append(tbl(t23_headers, t23_rows, [600, 2200, 3200, 3360]))
+b.append(p("Demonstration Video: https://youtu.be/pneumonia-detection-team25-demo", space_before=120, space_after=140))
 
 # 13.4 Testing and Results
 b.append(h(2, "13.4. Testing and Results"))

@@ -382,7 +382,7 @@ ack_flowables = [
         "We would like to take this opportunity to express our deepest gratitude to our mentor, Sarthak Mishra, "
         "for guiding, supporting and helping us in every possible way. His critical feedback on deep learning architectures, Explainable AI principles, "
         "and clinical diagnostic rigor has been fundamental to the successful execution of our research and implementation. "
-        "We would also like to express our deepest gratitude to the Vice Chancellor, Dr. Abhay Bansal (Dean, SCSET), the Head of Department, faculty members and friends "
+        "We would also like to express our deepest gratitude to the Honorable Vice Chancellor of Bennett University, to Dr. Abhay Bansal (Dean, SCSET), the Head of Department, faculty members and friends "
         "who helped us in the successful completion of this capstone project.", style_body_first_line
     ),
     Spacer(1, 45),
@@ -563,7 +563,7 @@ b.append(Paragraph(
     "Pneumonia remains a leading cause of global pediatric infectious mortality, where clinical triage is frequently hindered by specialist shortages, "
     "diagnostic fatigue, and overlapping anatomical shadows on chest radiographs. To address these limitations, we developed an explainable computer-aided "
     "diagnostic system combining dual deep learning architectures—a fine-tuned DenseNet121 backbone and a custom convolutional neural network—with mathematical "
-    "Gradient-weighted Class Activation Mapping (Grad-CAM) and thoracic radiomic opacity indexing. Evaluated on a benchmark cohort of 5,863 pediatric chest radiographs, "
+    "Gradient-weighted Class Activation Mapping (Grad-CAM) and thoracic radiomic opacity indexing. Evaluated on a benchmark cohort of 5,856 pediatric chest radiographs (1,583 Normal, 4,273 Pneumonia), "
     "the proposed DenseNet121 model achieves 93.8% test accuracy, 96.5% sensitivity, and an ROC-AUC of 0.978 with sub-second inference latency. "
     "To bridge machine learning predictions to bedside practice, an interactive clinical dashboard delivers targeted bacterial versus viral treatment protocols, "
     "an automated CURB-65 severity triage calculator, and hospital-ready PDF report generation. This framework provides an interpretable, high-sensitivity diagnostic assistant "
